@@ -1,6 +1,6 @@
 numpy==2.5.5
 opencv-python==4.14.0.94
-Pillow==12.3.0
+Pillow==13.0.0
 imageio-ffmpeg==0.6.0
 av==19.0.2
 wgpu==0.33.0
