@@ -32,6 +32,7 @@ path = [
     "AGENTS.md",
     "CITATION.cff",
     "CONTRIBUTING.md",
+    "docs/RELEASING.md",
     "NOTICE.md",
     "README.md",
     "SECURITY.md",
