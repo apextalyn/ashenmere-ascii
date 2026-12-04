@@ -1,41 +1,116 @@
 """End-to-end timing checks against the packets written to MP4."""
 from dataclasses import replace
 from fractions import Fraction
+from math import lcm
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
+import av
 import numpy as np
 
 from ashenmere_ascii.studio import source_timing
-from ashenmere_ascii.studio_encoding import Encoder, probe_hardware, software_encoder
+from ashenmere_ascii.studio_encoding import Encoder, probe_hardware
 from ashenmere_ascii.studio_engine import Settings, Source, export, plan_timing
 
 
-def ffmpeg(*args):
-    return subprocess.run([software_encoder().exe, '-nostdin', '-v', 'error', *map(str,args)],
-                          check=True, capture_output=True).stdout
+def make_video(path, rate, count, audio=False, vfr=False, video_delay=0):
+    rate = rate if isinstance(rate, Fraction) else Fraction(str(rate))
+    delay = video_delay if isinstance(video_delay, Fraction) else Fraction(str(video_delay))
+    scale = lcm(rate.numerator, delay.denominator)
+    time_base = Fraction(1, scale)
+    step = scale * rate.denominator // rate.numerator
+    offset = round(delay * scale)
+    indices = [i if not vfr or i < 8 else 9 + 3 * (i - 8) for i in range(count)]
+    y, x = np.indices((90, 160))
 
+    with av.open(str(path), 'w') as container:
+        video = container.add_stream('libx264', rate=rate.limit_denominator(1_000_000))
+        video.width, video.height, video.pix_fmt = 160, 90, 'yuv420p'
+        video.time_base = video.codec_context.time_base = time_base
+        video.codec_context.thread_count = 2
 
-def make_video(path, rate, count, audio=False, vfr=False):
-    cmd=['-y','-f','lavfi','-i',f'testsrc2=size=160x90:rate={rate}']
-    if audio:
-        cmd+=['-f','lavfi','-i','anoisesrc=sample_rate=48000:seed=455','-c:a','aac',
-              '-b:a','192k','-t',f'{float(count/rate):.9f}']
-    if vfr:
-        cmd+=['-vf',"select='lt(n,8)+not(mod(n,3))'",'-fps_mode','vfr']
-    ffmpeg(*cmd,'-frames:v',count,'-c:v','libx264','-threads','2',path)
+        audio_stream = None
+        if audio:
+            audio_stream = container.add_stream('aac', rate=48000, layout='mono')
+            audio_stream.bit_rate = 192_000
+            audio_stream.codec_context.time_base = Fraction(1, 48000)
+
+        for idx in indices:
+            rgb = np.stack(((x * 2 + idx * 53) % 256, (y * 3 + idx * 71) % 256,
+                            ((x ^ y) * 3 + idx * 29) % 256), axis=-1).astype(np.uint8)
+            frame = av.VideoFrame.from_ndarray(rgb, format='rgb24')
+            frame.pts = offset + idx * step
+            frame.time_base = time_base
+            for packet in video.encode(frame):
+                container.mux(packet)
+        for packet in video.encode():
+            container.mux(packet)
+
+        if audio_stream is not None:
+            total_seconds = delay + Fraction(indices[-1] + 1, 1) / rate if indices else delay
+            total_samples = round(total_seconds * 48000) + 4096
+            noise = np.random.default_rng(455).uniform(-0.5, 0.5, total_samples).astype(np.float32)
+            frame_size = audio_stream.codec_context.frame_size or 1024
+            for pos in range(0, total_samples, frame_size):
+                chunk = noise[pos:pos + frame_size]
+                aframe = av.AudioFrame.from_ndarray(chunk[None, :], format='flt', layout='mono')
+                aframe.sample_rate = 48000
+                aframe.pts = pos
+                aframe.time_base = Fraction(1, 48000)
+                for packet in audio_stream.encode(aframe):
+                    container.mux(packet)
+            for packet in audio_stream.encode():
+                container.mux(packet)
 
 
 def packet_timing(path):
-    data=ffmpeg('-copyts','-i',path,'-map','0:v:0','-c','copy','-copytb','1','-f','framecrc','-')
-    lines=data.decode('ascii').splitlines()
-    time_base=Fraction(next(line.split(':')[1].strip() for line in lines if line.startswith('#tb 0:')))
-    packets=sorted((int(parts[2]),int(parts[3])) for line in lines if not line.startswith('#')
-                   for parts in [line.split(',')])
-    return [(pts*time_base,duration*time_base) for pts,duration in packets]
+    with av.open(str(path)) as media:
+        stream = media.streams.video[0]
+        packets = [(p.pts * p.time_base, p.duration * p.time_base)
+                   for p in media.demux(stream) if p.size]
+    packets.sort()
+    return packets
+
+
+def decode_audio_pcm(path, offset, length, sample_rate=22050):
+    t_start = offset if isinstance(offset, Fraction) else Fraction(str(offset))
+    t_dur = length if isinstance(length, Fraction) else Fraction(str(length))
+    target = round(t_dur * sample_rate)
+    pad = Fraction(1, 50)
+    with av.open(str(path)) as media:
+        stream = media.streams.audio[0]
+        in_rate = stream.rate or sample_rate
+        t_end = t_start + t_dur + (pad if in_rate != sample_rate else Fraction(0))
+        chunks = []
+        for frame in media.decode(stream):
+            if frame.pts is None:
+                continue
+            t0 = frame.pts * frame.time_base
+            n = frame.samples
+            t1 = t0 + Fraction(n, in_rate)
+            if t1 <= t_start:
+                continue
+            if t0 >= t_end:
+                break
+            i0 = max(0, round((t_start - t0) * in_rate)) if t0 < t_start else 0
+            i1 = min(n, round((t_end - t0) * in_rate)) if t1 > t_end else n
+            if i1 > i0:
+                arr = frame.to_ndarray()
+                mono = arr.mean(axis=0, dtype=np.float32) if arr.shape[0] > 1 else arr[0].astype(np.float32)
+                chunks.append(mono[i0:i1].copy())
+    raw = np.concatenate(chunks) if chunks else np.empty(0, dtype=np.float32)
+    if in_rate == sample_rate:
+        return raw[:target]
+    resampler = av.AudioResampler(format='flt', layout='mono', rate=sample_rate)
+    af = av.AudioFrame.from_ndarray(raw[None, :], format='flt', layout='mono')
+    af.sample_rate = in_rate
+    af.pts = 0
+    out_chunks = [rf.to_ndarray().reshape(-1).copy() for rf in resampler.resample(af)]
+    out_chunks.extend(rf.to_ndarray().reshape(-1).copy() for rf in resampler.resample(None))
+    out = np.concatenate(out_chunks) if out_chunks else np.empty(0, dtype=np.float32)
+    return out[:target]
 
 
 class CFRTests(unittest.TestCase):
@@ -62,14 +137,10 @@ class CFRTests(unittest.TestCase):
         self.assertEqual(sum(duration for _,duration in packets),count/rate)
 
     def assert_audio(self,out,start=0,duration=Fraction(3003,1000),source=None):
-        def samples(path,offset,length):
-            raw=ffmpeg('-ss',f'{float(offset):.9f}','-i',path,'-t',f'{float(length):.9f}',
-                       '-map','0:a:0','-ac','1','-ar','22050','-f','f32le','-')
-            return np.frombuffer(raw,dtype='<f4')
         end=duration-Fraction(2,5)
         for offset in (Fraction(1,10),end):
-            a=samples(source or self.source,start+offset,Fraction(1,4))
-            b=samples(out,offset,Fraction(1,4))
+            a=decode_audio_pcm(source or self.source,start+offset,Fraction(1,4))
+            b=decode_audio_pcm(out,offset,Fraction(1,4))
             self.assertEqual(len(a),len(b))
             margin=40
             scores=[np.corrcoef(a[margin:-margin],b[margin+i:len(b)-margin+i])[0,1]
@@ -102,9 +173,7 @@ class CFRTests(unittest.TestCase):
 
     def test_audio_uses_first_video_timestamp(self):
         path=self.folder/'late-video.mp4'
-        ffmpeg('-y','-itsoffset','0.32','-f','lavfi','-i','testsrc2=size=160x90:rate=25:duration=1.6',
-               '-f','lavfi','-i','anoisesrc=sample_rate=48000:seed=455:duration=2.1',
-               '-threads','2','-c:v','libx264','-c:a','aac','-b:a','192k',path)
+        make_video(path,Fraction(25),40,audio=True,video_delay=Fraction(8,25))
         origin=packet_timing(path)[0][0]
         self.assertEqual(origin,Fraction(8,25))
         out=export(self.folder/'late-video-out.mp4','Media',path,self.settings(path),'mp4')
@@ -127,9 +196,8 @@ class CFRTests(unittest.TestCase):
             src.close()
         out=export(self.folder/'ping-pong.mp4','Media',self.source,custom,'mp4')
         self.assert_video(out,Fraction(24),46)
-        report=subprocess.run([software_encoder().exe,'-hide_banner','-i',str(out)],
-                              capture_output=True,text=True).stderr
-        self.assertNotIn('Audio:',report)
+        with av.open(str(out)) as media:
+            self.assertFalse(media.streams.audio)
         repeat=replace(custom,fps=Fraction('23.5'),loop='Repeat')
         out=export(self.folder/'custom-repeat.mp4','Media',self.source,repeat,'mp4')
         self.assert_video(out,Fraction(47,2),24)
@@ -137,7 +205,7 @@ class CFRTests(unittest.TestCase):
 
     def test_failed_hardware_export_falls_back_at_exact_rate(self):
         s=self.settings(hardware_encode=True)
-        bad=Encoder(software_encoder().exe,'invalid_encoder',(),'Broken GPU')
+        bad=Encoder('invalid_encoder','yuv420p',(),'Broken GPU')
         status=[]
         with patch('ashenmere_ascii.studio_engine.probe_hardware',return_value=bad):
             out=export(self.folder/'fallback.mp4','Media',self.source,s,'mp4',status=status.append)

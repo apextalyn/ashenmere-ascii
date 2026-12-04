@@ -5,13 +5,11 @@ from collections import OrderedDict
 from dataclasses import dataclass
 from fractions import Fraction
 import math
-import subprocess
-from tempfile import TemporaryFile
 from threading import Lock
 import time
 
-import imageio_ffmpeg
-from .studio_encoding import stop_process
+import av
+from av.stream import Disposition
 from .studio_vfr import VideoClock
 
 
@@ -19,84 +17,93 @@ def rational(value):
     return value if isinstance(value, Fraction) else Fraction(str(value))
 
 
-def ffmpeg_time(seconds):
-    return f'{round(seconds * 1_000_000)}us'
+@dataclass(frozen=True)
+class VideoProbe:
+    cfr_fps: Fraction | None
+    clock: VideoClock | None
+    nominal_fps: float
+    has_audio: bool
+    count: int
 
 
 _cfr_cache = OrderedDict()
 _cfr_lock = Lock()
 
 
-def cfr_metadata(path, count, nominal, cancel=lambda:False):
+def cfr_metadata(path, cancel=lambda: False):
+    if cancel():
+        raise InterruptedError('Video scan cancelled.')
     try:
         stat = path.stat()
-        key = (path.resolve(), stat.st_size, stat.st_mtime_ns, count, nominal)
-    except OSError:
-        return None
+    except OSError as exc:
+        raise ValueError('Unsupported or unreadable media.') from exc
+    key = (path.resolve(), stat.st_size, stat.st_mtime_ns)
     with _cfr_lock:
         if key in _cfr_cache:
             _cfr_cache.move_to_end(key)
             return _cfr_cache[key]
-    metadata = _cfr_metadata(key[0], count, nominal, cancel)
+    metadata = _cfr_metadata(key[0], cancel)
     with _cfr_lock:
         _cfr_cache[key] = metadata
-        if len(_cfr_cache)>8:
+        if len(_cfr_cache) > 8:
             _cfr_cache.popitem(last=False)
     return metadata
 
 
-def _cfr_metadata(path, count, nominal, cancel):
-    # Stream copy reads timestamps without decoding or changing the source.
-    args = [imageio_ffmpeg.get_ffmpeg_exe(), '-nostdin', '-v', 'error', '-copyts', '-i', str(path),
-            '-map', '0:V:0', '-c', 'copy', '-copytb', '1', '-frames:v', str(count + 1),
-            '-f', 'framecrc', '-']
+def _cfr_metadata(path, cancel):
+    # Demux packets to read container timestamps without decoding video frames.
     try:
-        time_base = None
-        packets = []
-        with TemporaryFile() as output, TemporaryFile() as errors:
-            # shortcut: bounded packet scan, use indexed metadata if long sources need exact import.
-            deadline = time.monotonic()+15
-            proc = subprocess.Popen(args, stdout=output, stderr=errors,
-                                    creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            try:
-                while proc.poll() is None:
-                    if cancel(): raise InterruptedError('Video scan cancelled.')
-                    if time.monotonic()>=deadline: return None
-                    time.sleep(.025)
-            finally:
-                stop_process(proc)
-            errors.seek(0)
-            if proc.returncode or errors.read(1):
-                return None
-            output.seek(0)
-            for line in output:
-                if cancel(): raise InterruptedError('Video scan cancelled.')
-                if line.startswith(b'#tb 0:'):
-                    time_base = Fraction(line.partition(b':')[2].strip().decode('ascii'))
-                elif not line.startswith(b'#'):
-                    _, _, pts, duration, *_ = line.split(b',')
-                    packets.append((int(pts), int(duration)))
+        with av.open(path) as media:
+            stream = next((s for s in media.streams.video if not s.disposition & Disposition.attached_pic), None)
+            if stream is None:
+                raise ValueError('Unsupported or unreadable media.')
+            has_audio = bool(media.streams.audio)
+            raw_rate = stream.average_rate or stream.guessed_rate or stream.base_rate
+            nominal_fps = float(raw_rate) if raw_rate and raw_rate > 0 else 24.
+            time_base = stream.time_base
+            stream_index = stream.index
+            frame_hint = stream.frames if stream.frames > 0 else 0
+            stream_end = stream.start_time + stream.duration if stream.duration and stream.start_time is not None else 0
+            packets = []
+            deadline = time.monotonic() + 15
+            for packet in media.demux(stream):
+                if cancel():
+                    raise InterruptedError('Video scan cancelled.')
+                if time.monotonic() >= deadline:
+                    return VideoProbe(None, None, nominal_fps, has_audio, frame_hint)
+                if not packet.size:
+                    continue
+                if packet.pts is None:
+                    return VideoProbe(None, None, nominal_fps, has_audio, frame_hint)
+                packets.append((packet.pts, packet.duration or 0))
     except InterruptedError:
         raise
-    except (OSError, subprocess.TimeoutExpired, ValueError, ZeroDivisionError):
-        return None
-    if not time_base or len(packets) != count or not packets:
-        return None
+    except (OSError, av.FFmpegError) as exc:
+        raise ValueError('Unsupported or unreadable media.') from exc
+    if not packets or not time_base:
+        return VideoProbe(None, None, nominal_fps, has_audio, frame_hint)
     packets.sort()
+    if any(b <= a for (a, _), (b, _) in zip(packets, packets[1:])):
+        return VideoProbe(None, None, nominal_fps, has_audio, len(packets))
     origin, step = packets[0]
-    if step > 0 and all(pts == origin + step*i and duration == step
+    if step > 0 and all(pts == origin + step * i and duration == step
                         for i, (pts, duration) in enumerate(packets)):
-        return 1 / (step * time_base), origin * time_base
+        clock = VideoClock(stream_index, time_base, array('q', (pts for pts, _ in packets)),
+                           origin + step * len(packets), has_audio)
+        return VideoProbe(1 / (step * time_base), clock, nominal_fps, has_audio, len(packets))
     # Coarse container clocks can quantize a declared CFR period to adjacent ticks.
-    rate = Fraction(nominal).limit_denominator(1_000_000)
-    period = 1 / (rate * time_base)
-    durations=(math.floor(period),math.ceil(period))
-    if (period.denominator != 1 and period > 1
-            and all(2*abs((pts-origin)*period.denominator-i*period.numerator)<=period.denominator
-                    and duration in durations
-                    for i, (pts, duration) in enumerate(packets))):
-        return rate, origin * time_base
-    return None
+    if raw_rate and raw_rate > 0:
+        rate = raw_rate if isinstance(raw_rate, Fraction) else Fraction(raw_rate).limit_denominator(1_000_000)
+        period = 1 / (rate * time_base)
+        durations = (math.floor(period), math.ceil(period))
+        if (period.denominator != 1 and period > 1
+                and all(2 * abs((pts - origin) * period.denominator - i * period.numerator) <= period.denominator
+                        and duration in durations
+                        for i, (pts, duration) in enumerate(packets))):
+            end = stream_end if stream_end > packets[-1][0] else packets[-1][0] + max(1, packets[-1][1])
+            clock = VideoClock(stream_index, time_base, array('q', (pts for pts, _ in packets)), end, has_audio)
+            return VideoProbe(rate, clock, nominal_fps, has_audio, len(packets))
+    return VideoProbe(None, None, nominal_fps, has_audio, len(packets))
 
 
 def playback_length(count, loop):

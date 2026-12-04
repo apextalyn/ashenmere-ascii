@@ -2,15 +2,17 @@
 from array import array
 from bisect import bisect_left, bisect_right
 from collections import OrderedDict
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from dataclasses import dataclass
 from fractions import Fraction
 from heapq import merge
 from math import floor, lcm
-from threading import Event, Lock, Thread
+from pathlib import Path
+from threading import Lock
 
 import av
 from av.stream import Disposition
+import numpy as np
 
 
 @dataclass(frozen=True)
@@ -173,43 +175,133 @@ class OutputClock:
         return index
 
 
-@contextmanager
-def timed_pipe(pipe, width, height, rate, clock):
-    with av.open(pipe, 'w', format='nut') as media:
-        stream = media.add_stream('rawvideo', rate=rate)
-        stream.width, stream.height, stream.pix_fmt = width, height, 'rgb24'
-        stream.time_base = stream.codec_context.time_base = clock.base
-
-        def write(rgb, index):
-            packet = av.Packet(rgb)
-            packet.stream, packet.time_base = stream, clock.base
-            packet.pts = packet.dts = clock.edges[index]
-            packet.duration = clock.edges[index + 1] - packet.pts
-            packet.is_keyframe = True
-            media.mux(packet)
-
-        yield write
+_AAC_RATES = (96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350)
+_AUDIO_LAYOUTS = {1: 'mono', 2: 'stereo', 3: '3.0', 4: '4.0', 5: '5.0', 6: '5.1'}
 
 
-@contextmanager
-def cancellable_pipe(proc, cancel):
-    done = Event()
-
-    def watch():
-        while not done.wait(.05):
-            if cancel():
-                if proc.poll() is None:
-                    try: proc.kill()
-                    except ProcessLookupError: pass
-                return
-
-    worker = Thread(target=watch, daemon=True)
-    worker.start()
+def encode_audio(source_path, output_path, start, duration, cancel):
+    """Decode, trim, resample if needed, and encode source audio to AAC M4A."""
     try:
-        yield
-    finally:
-        done.set()
-        worker.join()
+        return _encode_audio(source_path, output_path, start, duration, cancel)
+    except av.FFmpegError as exc:
+        if cancel():
+            raise InterruptedError('Export cancelled.') from None
+        raise ValueError(f'Audio encoding failed: {exc}') from exc
+
+
+def _encode_audio(source_path, output_path, start, duration, cancel):
+    if cancel():
+        raise InterruptedError('Export cancelled.')
+    cut_start = start
+    cut_end = start + duration
+    with av.open(source_path) as inp:
+        if not inp.streams.audio:
+            return None
+        in_stream = inp.streams.audio[0]
+        if cut_start > Fraction(1, 2) and in_stream.time_base:
+            try:
+                inp.seek(max(0, int((cut_start - Fraction(1, 2)) / in_stream.time_base)),
+                         stream=in_stream, backward=True)
+            except av.FFmpegError:
+                pass
+        in_rate = in_stream.rate or 48000
+        out_rate = in_rate if in_rate in _AAC_RATES else min(_AAC_RATES, key=lambda r: abs(r - in_rate))
+        out_layout = _AUDIO_LAYOUTS.get(in_stream.layout.nb_channels if in_stream.layout else 2, 'stereo')
+        resampler = None
+        fifo = av.audio.fifo.AudioFifo()
+        first_out_time = None
+        base_pts = None
+        remaining = None
+        written = 0
+        next_in_pts = None
+        with av.open(output_path, 'w', format='mp4',
+                     options={'movie_timescale': '1000000', 'movflags': '+faststart'}) as out:
+            out_stream = out.add_stream('aac', rate=out_rate, layout=out_layout)
+            out_stream.bit_rate = 192_000
+            out_stream.codec_context.time_base = Fraction(1, out_rate)
+            frame_size = out_stream.codec_context.frame_size or 1024
+
+            def push(rframe):
+                nonlocal first_out_time, base_pts, remaining, written
+                n = rframe.samples
+                if first_out_time is None:
+                    if rframe.pts is None:
+                        return
+                    t0 = rframe.pts * rframe.time_base
+                    t1 = t0 + Fraction(n, out_rate)
+                    if t1 <= cut_start:
+                        return
+                    if t0 >= cut_end:
+                        remaining = 0
+                        return
+                    i0 = max(0, round((cut_start - t0) * out_rate)) if t0 < cut_start else 0
+                    actual_start = t0 + Fraction(i0, out_rate)
+                    first_out_time = max(Fraction(0), actual_start - cut_start)
+                    base_pts = round(first_out_time * out_rate)
+                    remaining = max(0, round((cut_end - actual_start) * out_rate))
+                    take = min(n - i0, remaining)
+                else:
+                    if remaining <= 0:
+                        return
+                    i0 = 0
+                    take = min(n, remaining)
+                if take <= 0:
+                    return
+                arr = rframe.to_ndarray()[:, i0:i0 + take]
+                chunk = av.AudioFrame.from_ndarray(np.ascontiguousarray(arr), format='fltp', layout=out_layout)
+                chunk.sample_rate = out_rate
+                chunk.pts = None
+                fifo.write(chunk)
+                remaining -= take
+                while fifo.samples >= frame_size:
+                    if cancel():
+                        raise InterruptedError('Export cancelled.')
+                    f = fifo.read(frame_size)
+                    f.pts = base_pts + written
+                    f.time_base = Fraction(1, out_rate)
+                    written += f.samples
+                    for pkt in out_stream.encode(f):
+                        out.mux(pkt)
+
+            for frame in inp.decode(in_stream):
+                if cancel():
+                    raise InterruptedError('Export cancelled.')
+                if frame.pts is None:
+                    frame.pts = next_in_pts if next_in_pts is not None else 0
+                    frame.time_base = in_stream.time_base
+                next_in_pts = frame.pts + round(Fraction(frame.samples, frame.sample_rate) / frame.time_base)
+                t0_in = frame.pts * frame.time_base
+                if first_out_time is None and t0_in + Fraction(frame.samples, frame.sample_rate) <= cut_start - Fraction(1, 10):
+                    continue
+                if t0_in >= cut_end + Fraction(1, 10) or (remaining is not None and remaining <= 0):
+                    break
+                if resampler is None and (frame.format.name, frame.layout.name, frame.sample_rate) == ('fltp', out_layout, out_rate):
+                    rframes = (frame,)
+                else:
+                    if resampler is None:
+                        resampler = av.AudioResampler(format='fltp', layout=out_layout, rate=out_rate)
+                    rframes = resampler.resample(frame)
+                for rf in rframes:
+                    push(rf)
+            if resampler is not None:
+                for rf in resampler.resample(None):
+                    push(rf)
+            if first_out_time is not None:
+                if fifo.samples > 0:
+                    if cancel():
+                        raise InterruptedError('Export cancelled.')
+                    f = fifo.read(fifo.samples)
+                    f.pts = base_pts + written
+                    f.time_base = Fraction(1, out_rate)
+                    written += f.samples
+                    for pkt in out_stream.encode(f):
+                        out.mux(pkt)
+                for pkt in out_stream.encode():
+                    out.mux(pkt)
+    if first_out_time is None:
+        Path(output_path).unlink(missing_ok=True)
+        return None
+    return output_path
 
 
 def decode_lead(encoded, clock, cancel):

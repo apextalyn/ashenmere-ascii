@@ -55,8 +55,8 @@ def source_description(src,w,h):
     fps=timing_number(src.source_fps) if src.source_fps else 'Unknown'
     duration=f'{src.duration:.2f} s' if src.duration is not None else 'Unknown duration'
     if src.variable_rate: return f'{size} · {duration}\nVFR · {fps} FPS avg'
-    label='Video' if src.cap is not None else 'Animation'
-    if src.cap is not None and src.cfr_fps is None: label+=' (estimated timing)'
+    label='Video' if src.is_video else 'Animation'
+    if src.is_video and src.cfr_fps is None: label+=' (estimated timing)'
     return f'{size} · {duration}\n{fps} FPS · {label}'
 
 

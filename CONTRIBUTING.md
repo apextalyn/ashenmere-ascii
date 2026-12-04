@@ -19,7 +19,7 @@ The [Windows workflow](https://github.com/apextalyn/ashenmere-ascii/actions/work
 
 The build installs PyInstaller in `.runtime/build` and writes `dist/local/Ashenmere ASCII/Ashenmere ASCII.exe`. Keep the EXE beside its `_internal` folder. This task uses the native libraries in the Python wheels. A public package needs separate review of the exact bundled libraries, their notices and matching source, LGPL replacement instructions, and codec patents. Run tests separately before using a new build.
 
-The GPU check writes `.runtime/logs/gpu-report.txt`. Answer `y` to run a pixel comparison in `.runtime/gpu`. If needed, place a compatible `ffmpeg.exe` beside `START.bat` or the packaged EXE to try it first for hardware encoding.
+The GPU check writes `.runtime/logs/gpu-report.txt`. Answer `y` to run a pixel comparison in `.runtime/gpu`.
 
 ## Submit changes
 

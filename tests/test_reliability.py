@@ -1,8 +1,6 @@
 """Regressions for preview priority, automatic sizing and export cancellation."""
 from dataclasses import replace
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 import time
@@ -37,29 +35,23 @@ class ReliabilityTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(),b'original')
         self.assertEqual(set(self.folder.iterdir()),before)
 
-    def sleeper(self, **kwargs):
-        return subprocess.Popen([sys._base_executable,'-c','import time; time.sleep(20)'],
-                                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),**kwargs)
-
     def test_cutoff_for_blocked_cfr_hardware_and_cpu_retry(self):
         for mode in ('cpu','hardware','cancel-before-fallback','cancel-during-fallback'):
             with self.subTest(mode=mode):
                 cancel,blocked=Event(),Event()
-                children=[]
+                attempts=[]
                 errors=[]
                 phases=[]
                 before=set(self.folder.iterdir())
-                hardware=Encoder(sys._base_executable,'h264_nvenc',(),'NVIDIA NVENC')
-                def start(*args,**kwargs):
-                    if 'fallback' in mode and not children:
-                        proc=subprocess.Popen([sys._base_executable,'-c','raise SystemExit(1)'],
-                                              stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,
-                                              creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-                    else:
-                        proc=self.sleeper(stdin=subprocess.PIPE)
-                        blocked.set()
-                    children.append(proc)
-                    return proc
+                hardware=Encoder('h264_nvenc','yuv420p',(),'NVIDIA NVENC')
+                def fake_encode(tmp,s,r,timing,frame,progress,cancel_fn,encoder,clock):
+                    attempts.append(encoder.codec)
+                    if 'fallback' in mode and len(attempts)==1:
+                        raise ValueError('Hardware encode failed')
+                    blocked.set()
+                    while not cancel_fn():
+                        time.sleep(.01)
+                    raise InterruptedError('Export cancelled.')
 
                 def status(msg):
                     phases.append(msg)
@@ -74,7 +66,7 @@ class ReliabilityTests(unittest.TestCase):
                     except Exception as exc:
                         errors.append(exc)
 
-                with patch.object(engine,'ffmpeg_process',side_effect=start), patch.object(engine,'probe_hardware',return_value=hardware):
+                with patch.object(engine,'encode_video',side_effect=fake_encode), patch.object(engine,'probe_hardware',return_value=hardware):
                     task=Thread(target=work)
                     task.start()
                     try:
@@ -85,13 +77,9 @@ class ReliabilityTests(unittest.TestCase):
                         self.assertFalse(task.is_alive(),phases)
                         self.assertEqual(len(errors),1)
                         self.assertIsInstance(errors[0],InterruptedError)
-                        self.assertEqual(len(children),2 if mode=='cancel-during-fallback' else 1)
-                        self.assertTrue(all(p.poll() is not None and p.stdin.closed for p in children))
+                        self.assertEqual(len(attempts),2 if mode=='cancel-during-fallback' else 1)
                     finally:
                         cancel.set()
-                        for p in children:
-                            if p.poll() is None: p.kill()
-                            p.wait(timeout=3)
                         task.join(3)
                 self.assert_clean(before)
 
@@ -102,23 +90,13 @@ class ReliabilityTests(unittest.TestCase):
         if encoder is None or encoder.codec!='h264_nvenc':
             self.skipTest('No working NVIDIA NVENC')
         cancel=Event()
-        children=[]
         before=set(self.folder.iterdir())
-        real_start=engine.ffmpeg_process
-        def start(*args,**kwargs):
-            proc=real_start(*args,**kwargs)
-            children.append(proc)
-            return proc
         def progress(*_):
-            self.assertIsNone(children[0].poll())
             cancel.set()
         with (patch.object(engine,'probe_hardware',return_value=encoder),
-              patch.object(engine,'ffmpeg_process',side_effect=start), self.assertRaises(InterruptedError)):
+              self.assertRaises(InterruptedError)):
             export(self.target,'Media',video,replace(self.settings,hardware_encode=True),
                    'mp4',progress,cancel.is_set)
-        self.assertEqual(len(children),1)
-        self.assertIsNotNone(children[0].returncode)
-        self.assertTrue(children[0].stdin.closed)
         self.assert_clean(before)
 
     def test_cancel_render_and_animation_writer(self):
@@ -143,20 +121,15 @@ class ReliabilityTests(unittest.TestCase):
         cfr=self.folder/'sound.mp4'
         make_video(cfr,20,12,audio=True)
         audio_launched, cancel=Event(),Event()
-        children=[]
-        def start(args, log, **kwargs):
-            if '-c:a' in args:
-                child=self.sleeper()
-                audio_launched.set()
-            else:
-                child=real_start(args,log,**kwargs)
-            children.append(child)
-            return child
+        def fake_audio(source_path,output_path,start,duration,cancel_fn):
+            audio_launched.set()
+            while not cancel_fn():
+                time.sleep(.01)
+            raise InterruptedError('Export cancelled.')
         def cancel_when_audio():
             if audio_launched.wait(3): cancel.set()
-        real_start=engine.ffmpeg_process
         before=set(self.folder.iterdir())
-        with patch.object(engine,'ffmpeg_process',side_effect=start):
+        with patch.object(engine,'encode_audio',side_effect=fake_audio):
             monitor=Thread(target=cancel_when_audio)
             monitor.start()
             try:
@@ -164,7 +137,6 @@ class ReliabilityTests(unittest.TestCase):
                     export(self.target,'Media',cfr,self.settings,'mp4',cancel=cancel.is_set)
             finally: monitor.join(4)
         self.assertTrue(audio_launched.is_set())
-        self.assertTrue(all(p.poll() is not None for p in children))
         self.assert_clean(before)
 
         vfr=self.folder/'variable.mp4'
@@ -202,27 +174,22 @@ class ReliabilityTests(unittest.TestCase):
         app=self.open_studio()
         app.request_source('Media',str(self.source))
         self.until(app,lambda:app.source is not None)
-        children=[]
-        def launch(*args,**kwargs):
-            p=self.sleeper(stdin=subprocess.PIPE)
-            children.append(p)
-            return p
+        entered=Event()
+        def fake_encode(tmp,s,r,timing,frame,progress,cancel_fn,encoder,clock):
+            entered.set()
+            while not cancel_fn():
+                time.sleep(.01)
+            raise InterruptedError('Export cancelled.')
         before=set(self.folder.iterdir())
-        with (patch.object(engine,'ffmpeg_process',side_effect=launch),
+        with (patch.object(engine,'encode_video',side_effect=fake_encode),
               patch('ashenmere_ascii.studio.filedialog.asksaveasfilename',return_value=str(self.target)),
               patch('ashenmere_ascii.studio.messagebox.askyesno',return_value=True)):
             app.start_export(override='mp4')
-            try:
-                self.until(app,lambda:bool(children))
-                task=app.worker
-                close_studio(app)
-                self.assertFalse(task.is_alive())
-                self.assertTrue(app.cancel.is_set())
-                self.assertTrue(children[0].stdin.closed)
-            finally:
-                for p in children:
-                    if p.poll() is None: p.kill()
-                    p.wait(timeout=3)
+            self.until(app,entered.is_set)
+            task=app.worker
+            close_studio(app)
+            self.assertFalse(task.is_alive())
+            self.assertTrue(app.cancel.is_set())
         self.assert_clean(before)
 
     def test_auto_sharp_panoramas_small_canvases_and_tall_crop(self):

@@ -159,7 +159,7 @@ class Studio(PreviewRenderer):
         else: self.custom_size.pack_forget()
         if animated and fmt not in ('png','txt'): self.timing.pack(fill='x',before=self.warning,pady=3)
         else: self.timing.pack_forget()
-        if animated and fmt=='mp4' and self.source.cap is not None: self.audio_check.pack(anchor='w',before=self.warning)
+        if animated and fmt=='mp4' and self.source.is_video: self.audio_check.pack(anchor='w',before=self.warning)
         else: self.audio_check.pack_forget()
         if fmt=='mp4' and self.source:
             self.hardware_check.pack(anchor='w',before=self.warning)
@@ -174,7 +174,7 @@ class Studio(PreviewRenderer):
                     if self.source.variable_rate and s.fps is None:
                         fps_note=' (constant)'
                     elif not self.source.variable_rate and timing.fps==rational(self.source.source_fps):
-                        fps_note=' (source estimate)' if self.source.cap is not None and self.source.cfr_fps is None else ' (source)'
+                        fps_note=' (source estimate)' if self.source.is_video and self.source.cfr_fps is None else ' (source)'
                     rate='VFR (source)' if timing.clock is not None and self.source.variable_rate else f'{timing_number(timing.fps)} FPS{fps_note}'
                     self.timing_summary.configure(text=f'Output: {timing.duration:.2f} s · {rate} · {timing.length} frames')
                 if fmt!='txt' and s.width/s.columns<8: msg=f'{s.width/s.columns:.1f} px/char: choose Auto (sharp) or fewer columns for crisp glyphs.'
@@ -266,10 +266,10 @@ class Studio(PreviewRenderer):
             else: self.source.close()
         self.source=src; self.aspect=(w,h); self.kind=kind; self.path=path; self.crop_frame=rgb; self.canvas.delete('all'); self.vars['crop'].set('')
         self.source_label.set(Path(path).name if path else kind+' · example'); self.source_info.set(source_description(src,w,h)); self.running=False; self.play.configure(text='Play'); self.restart(); self.generation+=1; self.last_request=None
-        self.format_box.configure(values=('PNG','TXT') if src.image is not None else ('GIF','MP4','APNG','PNG','TXT')); self.format.set('PNG' if src.image is not None else 'MP4' if src.cap is not None else 'APNG' if src.animation.format=='PNG' else 'GIF')
+        self.format_box.configure(values=('PNG','TXT') if src.image is not None else ('GIF','MP4','APNG','PNG','TXT')); self.format.set('PNG' if src.image is not None else 'MP4' if src.is_video else 'APNG' if src.animation.format=='PNG' else 'GIF')
         fps,seconds=source_timing(src); self.set_setting('start',0); self.set_setting('seconds',seconds); self.set_setting('fps',fps)
         if self.auto_canvas: self.match_aspect()
-        if src.image is None and src.cap is None:
+        if src.image is None and not src.is_video:
             try: s=self.get_settings()
             except ValueError: pass
             else:
@@ -314,7 +314,7 @@ class Studio(PreviewRenderer):
                 try:
                     self.set_source(kind,path,job.result())
                     if settings is not None:
-                        if legacy_timing and self.source.cap is not None and self.source.cfr_fps and settings.start==0:
+                        if legacy_timing and self.source.is_video and self.source.cfr_fps and settings.start==0:
                             nominal=self.source.nominal_fps
                             if (settings.fps==round(min(120,max(1,nominal)),6)
                                     and settings.seconds==min(3600,max(.01,self.source.count/nominal))):

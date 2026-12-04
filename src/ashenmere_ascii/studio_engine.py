@@ -1,12 +1,10 @@
 """Decode media, render ASCII, and write exports."""
 from dataclasses import dataclass, fields
-from contextlib import nullcontext
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
-import math, tempfile, subprocess, time
-import imageio_ffmpeg
-from av import FFmpegError
+import math, tempfile
+import av
 import cv2
 import numpy as np
 # Keep small image operations from oversubscribing the preview thread.
@@ -15,10 +13,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from .studio_raster import compose
 from .studio_natural import LinearRaster, TonePlan, Y, rank
 from .studio_gpu import ExportCompositor, should_accelerate
-from .studio_encoding import software_encoder, probe_hardware, stop_process
+from .studio_encoding import software_encoder, probe_hardware
 from .studio_animation import PREVIEW_CACHE_BYTES, AnimationReader, canvas_budget, check_cancel, require_space, write_animation
-from .studio_timing import AnimationTiming, Timing, cfr_metadata, ffmpeg_time, frame_index, rational
-from .studio_vfr import OutputClock, VideoReader, cancellable_pipe, decode_lead, mux_mp4, timed_pipe, video_clock
+from .studio_timing import AnimationTiming, Timing, cfr_metadata, frame_index, rational
+from .studio_vfr import OutputClock, VideoReader, decode_lead, encode_audio, mux_mp4, video_clock
 
 RAMPS = {'Detailed': " .`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$", 'Classic': ' .:-=+*#%@', 'Binary': ' 01', 'Blocks': ' ░▒▓█', 'Minimal': ' .+o#@', 'Fine lines': ' .`:,;-_=+|/\\()[]<>x*#%@', 'Dots': ' .:oO@', 'Dense': ' .,:;irsXA253hMHGS#9B&@'}
 # Standard Natural character order, checked against public Cascii defaults.
@@ -267,7 +265,7 @@ def animation_rgb(im):
 
 class Source:
     def __init__(self,kind='Media',path=None,cancel=lambda:False):
-        self.kind=kind; self.path=Path(path) if path else None; self.duration=None; self.cap=None; self.image=None; self.original_size=None; self.source_fps=None; self.cfr_fps=None
+        self.kind=kind; self.path=Path(path) if path else None; self.duration=None; self.is_video=False; self.has_audio=False; self.image=None; self.original_size=None; self.source_fps=None; self.cfr_fps=None
         self.clock=None; self.reader=None; self.animation=None; self.cancel=cancel; self.timing_cache=None
         if self.path:
             try:
@@ -288,28 +286,29 @@ class Source:
                 if self.animation is not None:
                     self.close()
                     raise
-                self.cap=cv2.VideoCapture(str(self.path)); fps=self.cap.get(cv2.CAP_PROP_FPS); count=self.cap.get(cv2.CAP_PROP_FRAME_COUNT)
-                if not self.cap.isOpened(): self.close(); raise ValueError('Unsupported or unreadable media.')
-                self.count=int(count) if math.isfinite(count) and count>0 else 0
-                self.nominal_fps=fps if math.isfinite(fps) and fps>0 else 24.
-                self.last_idx=-1; self.last=None
+                if cancel(): raise InterruptedError('Video scan cancelled.')
+                probe=cfr_metadata(self.path,cancel)
+                self.is_video=True; self.has_audio=probe.has_audio; self.nominal_fps=probe.nominal_fps; self.count=probe.count
                 try:
-                    if cancel(): raise InterruptedError('Video scan cancelled.')
-                    timing=cfr_metadata(self.path,self.count,fps,cancel) if self.count and fps>0 and math.isfinite(fps) else None
-                    self.cfr_fps,self.video_start=timing or (None,None)
-                    if timing is None:
-                        try: self.clock=video_clock(self.path,cancel)
-                        except FFmpegError: self.clock=None
-                    if self.clock is not None:
-                        self.cfr_fps=self.clock.constant_rate()
+                    if probe.clock is not None:
+                        self.clock=probe.clock
+                        self.cfr_fps=probe.cfr_fps
                         self.video_start=self.clock.origin
                         self.count=len(self.clock.pts)
-                        self.duration=self.clock.duration
-                        self.source_fps=self.cfr_fps or self.count/self.duration
+                        self.source_fps=self.cfr_fps
+                        self.duration=self.count/self.cfr_fps
                     else:
-                        if not self.count: raise ValueError('Video timing is unavailable.')
-                        self.source_fps=self.cfr_fps or self.nominal_fps
-                        self.duration=self.count/rational(self.source_fps)
+                        try: self.clock=video_clock(self.path,cancel)
+                        except av.FFmpegError: self.clock=None
+                        if self.clock is not None:
+                            self.has_audio=self.clock.has_audio
+                            self.cfr_fps=self.clock.constant_rate()
+                            self.video_start=self.clock.origin
+                            self.count=len(self.clock.pts)
+                            self.duration=self.clock.duration
+                            self.source_fps=self.cfr_fps or self.count/self.duration
+                        else:
+                            raise ValueError('Video timing is unavailable.')
                 except BaseException:
                     self.close()
                     raise
@@ -324,28 +323,18 @@ class Source:
         if self.image is not None: return self.image
         if self.animation is not None:
             return self.animation.read(self.clock.index_at(rational(t)),animation_rgb,cancel,preview)
-        if self.cap is not None:
-            if self.clock is not None:
-                if self.reader is None: self.reader=VideoReader(self.path,self.clock,self.cancel)
-                try: return self.reader.read(self.clock.index_at(rational(t)),cancel)
-                except InterruptedError:
-                    self.reader.close(); self.reader=None
-                    raise
-            idx=min(self.count-1,max(0,math.floor(rational(t)*rational(self.source_fps))))
-            if idx==self.last_idx and self.last is not None: return self.last
-            if idx<=self.last_idx or idx-self.last_idx>12: self.cap.set(cv2.CAP_PROP_POS_FRAMES,idx); self.last_idx=idx-1
-            self.last=None
-            while self.last_idx<idx:
-                check_cancel(cancel)
-                ok,bgr=self.cap.read()
-                if not ok: raise ValueError('Video decode failed.')
-                self.last_idx+=1
-            self.last=cv2.cvtColor(bgr,cv2.COLOR_BGR2RGB); return self.last
+        if self.is_video:
+            if self.reader is None: self.reader=VideoReader(self.path,self.clock,self.cancel)
+            idx=(min(self.count-1,max(0,math.floor(rational(t)*rational(self.source_fps))))
+                 if self.cfr_fps is not None else self.clock.index_at(rational(t)))
+            try: return self.reader.read(idx,cancel)
+            except InterruptedError:
+                self.reader.close(); self.reader=None
+                raise
         raise ValueError('No media frame available.')
     def close(self):
         if self.animation is not None: self.animation.close(); self.animation=None
         if self.reader is not None: self.reader.close(); self.reader=None
-        if self.cap is not None: self.cap.release(); self.cap=None
 
 def plan_timing(src,s,preserve_vfr=True):
     fps=rational(s.fps) if s.fps is not None else min(120,max(1,rational(src.source_fps or 24)))
@@ -395,79 +384,44 @@ def gif_palette(im):
     p.paste(255,mask=Image.fromarray((~visible).astype(np.uint8)*255)); p.info['transparency']=255
     return p
 
-def ffmpeg_process(args,log,exe=None,**kwargs):
-    return subprocess.Popen([exe or imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',*args],stdout=subprocess.DEVNULL,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),**kwargs)
-
-def ffmpeg_error_tail(log):
-    log.seek(0, 2)
-    log.seek(max(0, log.tell() - 8000))
-    return log.read().decode('utf-8', 'replace')[-2000:].strip()
-
-
-def wait_ffmpeg(proc,log,cancel):
-    while proc.poll() is None:
-        if cancel():
-            stop_process(proc)
-            break
-        time.sleep(.05)
-    if cancel(): raise InterruptedError('Export cancelled.')
-    if proc.returncode:
-        detail = ffmpeg_error_tail(log) or f'exit code {proc.returncode}'
-        raise ValueError(f'FFmpeg failed: {detail}')
-
-
-def encode_video(tmp,s,r,timing,frame,progress,cancel,encoder,clock=None):
+def encode_video(tmp,s,r,timing,frame,progress,cancel,encoder,clock):
     w,h=s.width+s.width%2,s.height+s.height%2
-    if clock is not None:
-        input_args=['-f','nut','-i','pipe:0','-fps_mode','passthrough','-enc_time_base',str(clock.base)]
-        output_args=['-avoid_negative_ts','disabled','-f','nut']
-    else:
-        input_args=['-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(timing.fps),'-i','pipe:0']
-        output_args=['-movflags','+faststart']
     if cancel(): raise InterruptedError('Export cancelled.')
-    with tempfile.TemporaryFile() as log:
-        proc=ffmpeg_process([*input_args,'-an','-c:v',encoder.codec,*encoder.options,*output_args,str(tmp)],log,exe=encoder.exe,stdin=subprocess.PIPE)
-        last_rgb=None; raw=None
-        try:
-            writer=timed_pipe(proc.stdin,w,h,timing.fps.limit_denominator(1_000_000),clock) if clock is not None else nullcontext()
-            with cancellable_pipe(proc,cancel):
-                with writer as write_timed:
-                    for j,i in enumerate(timing.order()):
-                        if cancel(): raise InterruptedError('Export cancelled.')
-                        rgb=frame(i)
-                        if rgb is not last_rgb:
-                            im=r.render(rgb); im=flatten(im) if im.mode=='RGBA' else im
-                            a=cv2.copyMakeBorder(np.asarray(im),0,h-s.height,0,w-s.width,cv2.BORDER_CONSTANT)
-                            raw=a.tobytes(); last_rgb=rgb
-                        if write_timed: write_timed(raw,j)
-                        else: proc.stdin.write(raw)
-                        progress(j+1,timing.length)
-                proc.stdin.close(); wait_ffmpeg(proc,log,cancel)
-        except BrokenPipeError:
-            if cancel(): raise InterruptedError('Export cancelled.') from None
-            stop_process(proc)
-            if cancel(): raise InterruptedError('Export cancelled.') from None
-            detail=ffmpeg_error_tail(log)
-            message='FFmpeg closed the video pipe before receiving all frames.'
-            raise ValueError(f'{message} {detail}' if detail else message) from None
-        except FFmpegError as exc:
-            if cancel(): raise InterruptedError('Export cancelled.') from None
-            raise ValueError(f'Video encoding failed: {exc}') from exc
-        except OSError:
-            if cancel(): raise InterruptedError('Export cancelled.') from None
-            raise
-        finally:
-            try: stop_process(proc)
-            finally:
-                if not proc.stdin.closed:
-                    try: proc.stdin.close()
-                    except OSError: pass
+    last_rgb=None; padded=None
+    try:
+        with av.open(str(tmp),'w',format='nut',options={'avoid_negative_ts':'disabled'}) as container:
+            stream=container.add_stream(encoder.codec,rate=timing.fps.limit_denominator(1_000_000),options=dict(encoder.options))
+            stream.width,stream.height,stream.pix_fmt=w,h,encoder.pix_fmt
+            stream.time_base=stream.codec_context.time_base=clock.base
+            if encoder.threads:
+                stream.codec_context.thread_count=encoder.threads
+            for j,i in enumerate(timing.order()):
+                if cancel(): raise InterruptedError('Export cancelled.')
+                rgb=frame(i)
+                if rgb is not last_rgb:
+                    im=r.render(rgb); im=flatten(im) if im.mode=='RGBA' else im
+                    padded=cv2.copyMakeBorder(np.asarray(im),0,h-s.height,0,w-s.width,cv2.BORDER_CONSTANT)
+                    last_rgb=rgb
+                video_frame=av.VideoFrame.from_ndarray(padded,format='rgb24')
+                video_frame.pts=clock.edges[j]
+                video_frame.time_base=clock.base
+                for packet in stream.encode(video_frame):
+                    container.mux(packet)
+                progress(j+1,timing.length)
+            if cancel(): raise InterruptedError('Export cancelled.')
+            for packet in stream.encode():
+                container.mux(packet)
+    except InterruptedError:
+        raise
+    except (av.FFmpegError,OSError,ValueError) as exc:
+        if cancel(): raise InterruptedError('Export cancelled.') from None
+        raise ValueError(f'Video encoding failed: {exc}') from exc
     if not tmp.exists() or tmp.stat().st_size<100: raise ValueError('MP4 encoding failed.')
-    return decode_lead(tmp,clock,cancel) if clock is not None else None
+    return decode_lead(tmp,clock,cancel)
 
 def encode_mp4(tmp,src,s,r,timing,frame,progress,cancel,status=lambda msg:None):
-    clock=OutputClock(timing) if timing.end is not None else None
-    target=tmp.with_name('video.nut') if clock is not None else tmp
+    clock=OutputClock(timing)
+    target=tmp.with_name('video.nut')
     encoder=software_encoder()
     if s.hardware_encode:
         status('Checking hardware video encoders…')
@@ -478,7 +432,7 @@ def encode_mp4(tmp,src,s,r,timing,frame,progress,cancel,status=lambda msg:None):
     try:
         lead=encode_video(target,s,r,timing,frame,progress,cancel,encoder,clock)
     except InterruptedError: raise
-    except (ValueError,OSError,FFmpegError):
+    except (ValueError,OSError,av.FFmpegError):
         if cancel(): raise InterruptedError('Export cancelled.') from None
         if encoder.codec=='libx264': raise
         status('Hardware encoding failed · restarting on CPU')
@@ -487,30 +441,14 @@ def encode_mp4(tmp,src,s,r,timing,frame,progress,cancel,status=lambda msg:None):
         encoder=software_encoder()
         lead=encode_video(target,s,r,timing,frame,progress,cancel,encoder,clock)
     audio=None
-    if s.keep_audio and src.cap is not None and timing.loop!='Ping-pong':
-        seek=['-ss',ffmpeg_time(timing.start)]
-        if src.video_start is not None:
-            seek=['-seek_timestamp','1','-ss',ffmpeg_time(src.video_start+timing.start)]
-        if clock is None or timing.clock.has_audio:
-            status('Adding source audio…')
-            if cancel(): raise InterruptedError('Export cancelled.')
-            if clock is None:
-                audio=tmp.with_name('with-audio.mp4')
-                inputs=['-i',str(tmp),*seek,'-i',str(src.path),'-map','0:v:0','-map','1:a:0?','-c:v','copy']
-            else:
-                audio=tmp.with_name('audio.m4a')
-                inputs=[*seek,'-i',str(src.path),'-map','0:a:0']
-            time_base=['-movie_timescale','1000000'] if clock is not None else []
-            with tempfile.TemporaryFile() as log:
-                proc=ffmpeg_process([*inputs,'-c:a','aac','-b:a','192k','-t',ffmpeg_time(timing.duration),*time_base,'-movflags','+faststart',str(audio)],log)
-                try: wait_ffmpeg(proc,log,cancel)
-                finally:
-                    stop_process(proc)
-            if clock is None: audio.replace(tmp)
-    if clock is not None:
-        status('Writing video timestamps…')
-        if src.animation is not None: require_space(tmp.parent, target.stat().st_size + (1 << 20))
-        mux_mp4(target,audio,tmp,clock,lead,cancel)
+    if s.keep_audio and src.is_video and src.has_audio and timing.loop!='Ping-pong':
+        status('Adding source audio…')
+        if cancel(): raise InterruptedError('Export cancelled.')
+        cut_start=(src.video_start or Fraction(0))+timing.start
+        audio=encode_audio(src.path,tmp.with_name('audio.m4a'),cut_start,timing.duration,cancel)
+    status('Writing video timestamps…')
+    if src.animation is not None: require_space(tmp.parent, target.stat().st_size + (1 << 20))
+    mux_mp4(target,audio,tmp,clock,lead,cancel)
     status('Encoded with '+encoder.label)
 
 def export(path,kind,source_path,s,fmt,progress=lambda a,b:None,cancel=lambda:False,position=0.,status=lambda msg:None):
@@ -524,7 +462,7 @@ def export(path,kind,source_path,s,fmt,progress=lambda a,b:None,cancel=lambda:Fa
     try:
         timing=export_timing(src,s,fmt)
         r=Renderer(s)
-        if fmt=='mp4' and src.cap is not None and should_accelerate(s,timing):
+        if fmt=='mp4' and src.is_video and should_accelerate(s,timing):
             gpu=ExportCompositor(cancel,status,cpu=r.paint,frames=timing.length)
             r.compositor=gpu
         path.parent.mkdir(parents=True,exist_ok=True)

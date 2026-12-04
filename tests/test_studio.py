@@ -4,6 +4,7 @@ import tempfile, unittest
 from pathlib import Path
 from dataclasses import replace
 from unittest.mock import patch
+import av
 import numpy as np, cv2
 from PIL import Image
 from ashenmere_ascii.session import read_project, write_project
@@ -36,15 +37,25 @@ class StudioTests(unittest.TestCase):
                 for i in range(im.n_frames):
                     im.seek(i); a=np.asarray(im.convert('RGBA'))[:,:,3]; self.assertEqual(a.min(),0); self.assertGreater(a.max(),0)
     def test_video_and_image(self):
-        p=self.p/'source.mp4'; writer=cv2.VideoWriter(str(p),cv2.VideoWriter_fourcc(*'mp4v'),10,(160,80)); self.assertTrue(writer.isOpened())
-        for i in range(8):
-            a=np.zeros((80,160,3),np.uint8); cv2.circle(a,(15+15*i,40),13,(255,255,255),-1); writer.write(a)
-        writer.release(); src=Source(path=p); a=src.frame(0); b=src.frame(.4); self.assertFalse(np.array_equal(a,b)); self.assertTrue(np.array_equal(a,src.frame(0))); src.close()
+        p=self.p/'source.mp4'
+        with av.open(str(p),'w') as container:
+            stream=container.add_stream('mpeg4',rate=10)
+            stream.width,stream.height,stream.pix_fmt=160,80,'yuv420p'
+            for i in range(8):
+                a=np.zeros((80,160,3),np.uint8); cv2.circle(a,(15+15*i,40),13,(255,255,255),-1)
+                frame=av.VideoFrame.from_ndarray(a,format='rgb24')
+                for pkt in stream.encode(frame): container.mux(pkt)
+            for pkt in stream.encode(): container.mux(pkt)
+        src=Source(path=p); a=src.frame(0); b=src.frame(.4); self.assertFalse(np.array_equal(a,b)); self.assertTrue(np.array_equal(a,src.frame(0))); src.close()
         p2=self.p/'img.png'; Image.fromarray(a).save(p2); src=Source(path=p2); self.assertTrue(np.array_equal(a,src.frame(0))); src.close()
         out=export(self.p/'video.gif','Media',p,replace(self.s,start=.2,loop='Ping-pong'),'gif');
         with Image.open(out) as im: self.assertEqual(im.n_frames,8)
     def test_mp4(self):
-        p=export(self.p/'movie.mp4','Media',self.media,self.s,'mp4'); cap=cv2.VideoCapture(str(p)); self.assertTrue(cap.isOpened()); self.assertEqual(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),5); ok,frame=cap.read(); cap.release(); self.assertTrue(ok); self.assertEqual(frame.shape[:2],(160,320))
+        p=export(self.p/'movie.mp4','Media',self.media,self.s,'mp4')
+        with av.open(str(p)) as container:
+            frames=list(container.decode(video=0))
+        self.assertEqual(len(frames),5)
+        self.assertEqual((frames[0].height,frames[0].width),(160,320))
     def test_cancel_and_validation(self):
         p=self.p/'cancel.gif'; p.write_bytes(b'old')
         with self.assertRaises(InterruptedError): export(p,'Media',self.media,self.s,'gif',cancel=lambda:True)

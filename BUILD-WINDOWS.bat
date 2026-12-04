@@ -6,7 +6,7 @@ call "%~dp0tools\prepare-runtime.bat" build tools\requirements-build.txt
 if errorlevel 1 goto fail
 "%ASHEN_PYTHON%" -m tools.run_capped --gib 4 --seconds 240 -- -m PyInstaller --noconfirm --clean --windowed ^
     --exclude-module pip --exclude-module setuptools --exclude-module tkinter --exclude-module ashenmere_ascii.studio ^
-    --collect-all imageio_ffmpeg --additional-hooks-dir "%ASHEN_ROOT%\tools\pyinstaller-hooks" ^
+    --additional-hooks-dir "%ASHEN_ROOT%\tools\pyinstaller-hooks" ^
     --add-data "%ASHEN_ROOT%\src\ashenmere_ascii\qml:ashenmere_ascii\qml" ^
     --add-data "%ASHEN_ROOT%\src\ashenmere_ascii\assets:ashenmere_ascii\assets" ^
     --add-data "%ASHEN_ROOT%\docs\third-party\qt:ashenmere_ascii\assets" ^

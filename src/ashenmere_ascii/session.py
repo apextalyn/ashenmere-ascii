@@ -10,8 +10,6 @@ from threading import Event, Thread
 from time import monotonic
 import math
 
-import av
-
 from .studio_engine import (
     Settings, Source, Renderer, crop_bounds, export, export_timing, grid_geometry,
     migrate_settings, playback_timing,
@@ -31,16 +29,7 @@ def read_source(kind, path, cancel):
     try:
         frame = source.frame(0)
         height, width = frame.shape[:2]
-        has_audio = False
-        if source.cap is not None:
-            if source.clock is not None:
-                has_audio = source.clock.has_audio
-            else:
-                try:
-                    with av.open(path) as container:
-                        has_audio = bool(container.streams.audio)
-                except (OSError, av.FFmpegError):
-                    has_audio = True
+        has_audio = source.has_audio if source.is_video else False
         return source, source.original_size or (width, height), frame, has_audio
     except BaseException:
         source.close()
@@ -138,7 +127,7 @@ class Session:
 
     @property
     def video(self):
-        return self.source is not None and self.source.cap is not None
+        return self.source is not None and self.source.is_video
 
     def invalidate(self):
         self.generation += 1

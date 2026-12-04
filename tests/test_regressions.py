@@ -100,19 +100,25 @@ class RegressionTests(unittest.TestCase):
         src=Source(path=self.media); self.assertEqual(source_timing(src),(None,Fraction(4,5))); src.close()
         replace(self.s,width=3840,height=2160,fps=59.94006,seconds=600).validate()
     def test_mp4_audio_trim_and_silent(self):
-        import subprocess, imageio_ffmpeg
-        exe=imageio_ffmpeg.get_ffmpeg_exe(); p=self.p/'audio.mp4'
-        subprocess.run([exe,'-v','error','-y','-f','lavfi','-i','testsrc2=size=160x80:rate=20:duration=2','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=2','-c:v','libx264','-c:a','aac',str(p)],check=True)
+        from fractions import Fraction
+        import av
+        from .test_cfr import decode_audio_pcm, make_video
+        p=self.p/'audio.mp4'
+        make_video(p,Fraction(20),40,audio=True)
         s=replace(self.s,start=.5,seconds=1.,fps=20)
         for name,settings,audio in [('sound',s,True),('silent',replace(s,keep_audio=False),False),('pingpong',replace(s,loop='Ping-pong'),False)]:
             out=export(self.p/(name+'.mp4'),'Media',p,settings,'mp4')
-            probe=subprocess.run([exe,'-hide_banner','-i',str(out)],capture_output=True,text=True).stderr
-            self.assertIn('Video: h264',probe); self.assertEqual('Audio: aac' in probe,audio)
-            import cv2
-            cap=cv2.VideoCapture(str(out)); self.assertEqual(int(cap.get(cv2.CAP_PROP_FRAME_COUNT)),38 if name=='pingpong' else 20); cap.release()
+            with av.open(str(out)) as container:
+                video=container.streams.video[0]
+                self.assertEqual(video.codec_context.name,'h264')
+                self.assertEqual(bool(container.streams.audio),audio)
+                if audio:
+                    self.assertEqual(container.streams.audio[0].codec_context.name,'aac')
+                frames=sum(1 for _ in container.decode(video))
+                self.assertEqual(frames,38 if name=='pingpong' else 20)
             if audio:
-                pcm=subprocess.run([exe,'-v','error','-i',str(out),'-map','0:a:0','-ac','1','-ar','48000','-f','s16le','pipe:1'],capture_output=True,check=True).stdout
-                self.assertTrue(47000<=len(pcm)//2<=49000)
+                pcm=decode_audio_pcm(out,0,1,sample_rate=48000)
+                self.assertTrue(47000<=len(pcm)<=49000)
     def test_mp4_cancel_keeps_existing_file(self):
         p=self.p/'cancel.mp4'; p.write_bytes(b'original'); progress=[]
         with self.assertRaises(InterruptedError): export(p,'Media',self.media,self.s,'mp4',lambda a,b:progress.append(a),lambda:bool(progress))
