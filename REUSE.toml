@@ -12,6 +12,7 @@ path = [
     "START.bat",
     "BUILD-WINDOWS.bat",
     "requirements.txt",
+    "ruff.toml",
     ".gitattributes",
     ".gitignore",
     ".github/workflows/*.yml",

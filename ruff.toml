@@ -1,0 +1,5 @@
+line-length = 200
+exclude = [".runtime", "dist"]
+
+[lint]
+select = ["F"]

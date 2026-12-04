@@ -111,7 +111,7 @@ class ApngReader:
         fp.seek(len(PNG))
         declared = None
         sequence = 0
-        start = None
+        start = box = ops = delay = None
         has_data = saw_idat = False
         frame_data = None
         for tag, length in chunks(fp, self.cancel):
@@ -121,7 +121,7 @@ class ApngReader:
                     raise ValueError('APNG frame has no image data.')
                 self.frames.extend(FRAME.pack(start, position, *box, *ops, self.anchor))
                 yield delay
-                start = None
+                start = box = ops = delay = None
             if tag == b'IHDR' and length == 13:
                 self.header = read_exact(fp, length)[8:]
             elif tag in (b'PLTE', b'tRNS') and length <= 768 and not saw_idat:

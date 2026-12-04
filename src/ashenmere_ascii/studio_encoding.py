@@ -1,7 +1,6 @@
 """Optional H.264 hardware encoding. No driver/tool downloads or assumptions.
 The bundled software encoder remains the default and fallback.
 """
-import os
 import shutil
 import subprocess
 import sys

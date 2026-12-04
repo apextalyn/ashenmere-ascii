@@ -8,6 +8,7 @@ Follow the [Windows setup](README.md#run-from-source-on-windows). Run the comman
 | Run the test suite | `.\tools\python.bat -m tools.run_capped --seconds 180 -- -m unittest discover -v` |
 | Build a local Windows app | `.\BUILD-WINDOWS.bat --no-pause` |
 | Check hardware encoders and run the WebGPU comparison | `.\tools\CHECK-GPU.bat` |
+| Lint (optional) | `ruff check src tests tools` |
 
 For focused tests, replace `discover -v` with `-v` and the module or test name. The Windows Job Object guard defaults to 2 GiB and reports peak commit and scratch-volume use. Use `--gpu` to sample VRAM on NVIDIA. The [project guidelines](AGENTS.md) give the limits for heavier tests.
 
