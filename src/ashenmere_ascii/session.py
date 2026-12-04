@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, fields, replace
 from fractions import Fraction
 import json
+import logging
 from pathlib import Path
 from queue import Empty, SimpleQueue
 from tempfile import TemporaryDirectory
@@ -24,6 +25,21 @@ from .workspace import (
 
 SETTING_FIELDS = fields(Settings)
 MEDIA_FORMATS = ('GIF', 'MP4', 'APNG', 'PNG', 'TXT')
+log = logging.getLogger(__name__)
+
+
+def _discard_import(job):
+    if job.cancelled():
+        return
+    error = job.exception()
+    if error is not None:
+        if not isinstance(error, InterruptedError):
+            log.debug('Discarded failed import job', exc_info=error)
+        return
+    try:
+        job.result()[0].close()
+    except Exception:
+        log.warning('Failed to close discarded source', exc_info=True)
 
 
 def read_source(kind, path, cancel):
@@ -355,16 +371,20 @@ class Session:
         if self.import_job and self.import_job.done():
             job, self.import_job = self.import_job, None
             if self.pending_import:
-                try:
-                    job.result()[0].close()
-                except Exception:
-                    pass
+                _discard_import(job)
                 info, self.pending_import = self.pending_import, None
                 self.request_source(*info)
             else:
+                result = None
                 try:
-                    self.accept_source(*job.result())
+                    result = job.result()
+                    self.accept_source(*result)
                 except Exception as error:
+                    if result is not None and self.source is not result[0]:
+                        try:
+                            result[0].close()
+                        except Exception:
+                            log.warning('Failed to close rejected source', exc_info=True)
                     self.refresh()
                     self.status = f'Import failed: {error}'
         if self.timing and not self.import_job:
@@ -489,9 +509,6 @@ class Session:
             self.source.close()
             self.source = None
         if self.import_job:
-            try:
-                self.import_job.result()[0].close()
-            except Exception:
-                pass
+            _discard_import(self.import_job)
             self.import_job = None
         return True

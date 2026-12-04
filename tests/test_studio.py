@@ -49,7 +49,15 @@ class StudioTests(unittest.TestCase):
         p=self.p/'cancel.gif'; p.write_bytes(b'old')
         with self.assertRaises(InterruptedError): export(p,'Media',self.media,self.s,'gif',cancel=lambda:True)
         self.assertEqual(p.read_bytes(),b'old')
-        with self.assertRaises(ValueError): Renderer(replace(self.s,columns=0))
+        with self.assertRaisesRegex(ValueError,'Columns'): Renderer(replace(self.s,columns=0))
+        with self.assertRaisesRegex(ValueError,'Width'): replace(self.s,width=5000).validate()
+        for bad_color in ('#-12345','#123_45','#gggggg'):
+            with self.assertRaisesRegex(ValueError,'#RRGGBB'): replace(self.s,background=bad_color).validate()
+        for bad_width in (100.5,True):
+            with self.assertRaises(TypeError): replace(self.s,width=bad_width).validate()
+            project=self.p/'bad-type.json'
+            project.write_text(json.dumps({'settings':{'width':bad_width},'source':'source.gif'}),encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'project'): read_project(project)
     def test_natural_default(self):
         from ashenmere_ascii.workspace import startup_settings
         s=startup_settings(); self.assertEqual((s.columns,s.font_ratio,s.luminance),(200,.7,1)); self.assertEqual((s.brightness,s.contrast,s.gamma,s.saturation),(0,1,1,1)); self.assertFalse(hasattr(s,'method'))

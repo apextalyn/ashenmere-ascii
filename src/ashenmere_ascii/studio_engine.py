@@ -9,16 +9,17 @@ import imageio_ffmpeg
 from av import FFmpegError
 import cv2
 import numpy as np
-# Keep small image operations from oversubscribing the preview thread.
-cv2.setNumThreads(2)
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from .studio_raster import compose
 from .studio_natural import LinearRaster, TonePlan, Y, rank
 from .studio_gpu import ExportCompositor, should_accelerate
 from .studio_encoding import software_encoder, probe_hardware, stop_process
 from .studio_animation import PREVIEW_CACHE_BYTES, AnimationReader, canvas_budget, check_cancel, require_space, write_animation
-from .studio_timing import AnimationTiming, Timing, cfr_metadata, ffmpeg_time, frame_index, rational
+from .studio_timing import AnimationTiming, Timing, cfr_metadata, ffmpeg_time, frame_index as frame_index, rational
 from .studio_vfr import OutputClock, VideoReader, cancellable_pipe, decode_lead, mux_mp4, timed_pipe, video_clock
+
+# Keep small image operations from oversubscribing the preview thread.
+cv2.setNumThreads(2)
 
 RAMPS = {'Detailed': " .`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$", 'Classic': ' .:-=+*#%@', 'Binary': ' 01', 'Blocks': ' ░▒▓█', 'Minimal': ' .+o#@', 'Fine lines': ' .`:,;-_=+|/\\()[]<>x*#%@', 'Dots': ' .:oO@', 'Dense': ' .,:;irsXA253hMHGS#9B&@'}
 # Standard Natural character order, checked against public Cascii defaults.
@@ -51,14 +52,66 @@ class Settings:
     # Internal calibration and compatibility with previously saved Natural projects.
     font:str=''; color_lift:float=DEFAULT_COLOR_LIFT; gradient_low:str='#2544b8'; gradient_high:str='#b9f6ff'
     def validate(self):
-        if not (1<=self.width<=4096 and 1<=self.height<=4096 and self.width*self.height<=8_847_360 and (self.fps is None or 1<=self.fps<=120) and Fraction(1,100)<=self.seconds<=3600 and math.isfinite(self.start) and self.start>=0): raise ValueError('Invalid dimensions, FPS or time range.')
-        if self.ramp not in RAMPS or self.color not in COLORS or self.fit not in ('Contain','Cover') or self.loop not in ('Repeat','Ping-pong'): raise ValueError('Invalid mode.')
-        if not (-1<=self.brightness<=1 and .1<=self.contrast<=3 and .1<=self.gamma<=4 and 0<=self.saturation<=3 and 0<=self.sharpen<=2 and 0<=self.color_lift<=1): raise ValueError('Invalid tone settings.')
-        if self.custom and (len(self.custom)>128 or len(set(self.custom))<2 or any(not c.isprintable() for c in self.custom)): raise ValueError('Custom ramp: 2–128 printable characters.')
-        for c in (self.background,self.gradient_low,self.gradient_high):
-            if len(c)!=7 or c[0]!='#': raise ValueError('Color must be #RRGGBB.')
-            int(c[1:],16)
-        if not (20<=self.columns<=400 and .35<=self.font_ratio<=1.0 and 0<=self.luminance<=255): raise ValueError('Columns: 20–400; font ratio: 0.35–1; luminance: 0–255.')
+        for name, val in (('width', self.width), ('height', self.height),
+                          ('columns', self.columns), ('luminance', self.luminance)):
+            if isinstance(val, bool) or not isinstance(val, int):
+                raise TypeError(f'{name} must be an integer.')
+        for name, val in (('fps', self.fps), ('seconds', self.seconds), ('start', self.start),
+                          ('brightness', self.brightness), ('contrast', self.contrast),
+                          ('gamma', self.gamma), ('saturation', self.saturation),
+                          ('sharpen', self.sharpen), ('color_lift', self.color_lift),
+                          ('font_ratio', self.font_ratio)):
+            if name == 'fps' and val is None:
+                continue
+            if isinstance(val, bool):
+                raise TypeError(f'{name} must be a number.')
+        if not 1 <= self.width <= 4096:
+            raise ValueError('Width must be between 1 and 4096.')
+        if not 1 <= self.height <= 4096:
+            raise ValueError('Height must be between 1 and 4096.')
+        if not self.width * self.height <= 8_847_360:
+            raise ValueError('Canvas exceeds the 8,847,360 px limit.')
+        if self.fps is not None and not 1 <= self.fps <= 120:
+            raise ValueError('FPS must be between 1 and 120.')
+        if not Fraction(1, 100) <= self.seconds <= 3600:
+            raise ValueError('Duration must be between 0.01 and 3600 seconds.')
+        if not (math.isfinite(self.start) and self.start >= 0):
+            raise ValueError('Start time must be 0 or greater.')
+        if self.ramp not in RAMPS:
+            raise ValueError('Unknown character ramp.')
+        if self.color not in COLORS:
+            raise ValueError('Unknown color mode.')
+        if self.fit not in ('Contain', 'Cover'):
+            raise ValueError('Framing must be Contain or Cover.')
+        if self.loop not in ('Repeat', 'Ping-pong'):
+            raise ValueError('Loop mode must be Repeat or Ping-pong.')
+        if not -1 <= self.brightness <= 1:
+            raise ValueError('Brightness must be between -1 and 1.')
+        if not .1 <= self.contrast <= 3:
+            raise ValueError('Contrast must be between 0.1 and 3.')
+        if not .1 <= self.gamma <= 4:
+            raise ValueError('Gamma must be between 0.1 and 4.')
+        if not 0 <= self.saturation <= 3:
+            raise ValueError('Saturation must be between 0 and 3.')
+        if not 0 <= self.sharpen <= 2:
+            raise ValueError('Sharpness must be between 0 and 2.')
+        if not 0 <= self.color_lift <= 1:
+            raise ValueError('Color lift must be between 0 and 1.')
+        if self.custom and (len(self.custom) > 128 or len(set(self.custom)) < 2 or any(not c.isprintable() for c in self.custom)):
+            raise ValueError('Custom ramp: 2–128 printable characters.')
+        for label, c in (('Background color', self.background),
+                         ('Gradient low color', self.gradient_low),
+                         ('Gradient high color', self.gradient_high)):
+            if not isinstance(c, str):
+                raise TypeError(f'{label} must be a string.')
+            if len(c) != 7 or c[0] != '#' or any(ch not in '0123456789abcdefABCDEF' for ch in c[1:]):
+                raise ValueError(f'{label} must be #RRGGBB.')
+        if not 20 <= self.columns <= 400:
+            raise ValueError('Columns must be between 20 and 400.')
+        if not .35 <= self.font_ratio <= 1.0:
+            raise ValueError('Font ratio must be between 0.35 and 1.')
+        if not 0 <= self.luminance <= 255:
+            raise ValueError('Luminance must be between 0 and 255.')
         if not grid_fits(self.width,self.height,self.columns,self.font_ratio):
             suggested=next((c for c in range(self.columns-1,19,-1)
                             if grid_fits(self.width,self.height,c,self.font_ratio)),None)
