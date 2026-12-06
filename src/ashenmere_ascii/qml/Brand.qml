@@ -56,8 +56,8 @@ Item {
             Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: "ASCII"
-                color: "#a39e96"
-                font.pixelSize: 11
+                color: palette.light
+                font.pixelSize: 12
                 font.letterSpacing: 3
             }
             Rectangle {
@@ -74,8 +74,8 @@ Item {
             Label {
                 Layout.alignment: Qt.AlignHCenter
                 text: "IMAGES · GIFs · VIDEO"
-                color: "#a39e96"
-                font.pixelSize: 10
+                color: palette.light
+                font.pixelSize: 12
                 font.letterSpacing: 0.9
             }
             Button {

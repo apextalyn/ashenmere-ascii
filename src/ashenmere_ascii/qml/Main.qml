@@ -17,7 +17,8 @@ ApplicationWindow {
     readonly property color charcoal: "#18181b"
     readonly property color graphite: "#242326"
     readonly property color ash: "#353437"
-    readonly property color smoke: "#a39e96"
+    readonly property color fieldOutline: "#767077"
+    readonly property color smoke: "#b4aea5"
     readonly property color ivory: "#e6e1da"
     readonly property color caution: "#d2ad8d"
     readonly property string mono: "Consolas"
@@ -70,7 +71,7 @@ ApplicationWindow {
 
     component Caption: Label {
         color: window.smoke
-        font.pixelSize: 12
+        font.pixelSize: 13
         textFormat: Text.PlainText
     }
     component SectionTitle: Caption {
@@ -121,8 +122,8 @@ ApplicationWindow {
         background: Rectangle {
             radius: 6
             color: choice.hovered ? "#2c2b2e" : window.graphite
-            border.width: choice.visualFocus ? 1 : 0
-            border.color: window.smoke
+            border.width: 1
+            border.color: choice.visualFocus ? window.ivory : window.fieldOutline
         }
         indicator: Image {
             x: choice.width - 20
@@ -213,8 +214,8 @@ ApplicationWindow {
         background: Rectangle {
             radius: 6
             color: window.graphite
-            border.width: editor.activeFocus ? 1 : 0
-            border.color: window.smoke
+            border.width: 1
+            border.color: editor.activeFocus ? window.ivory : window.fieldOutline
         }
         text: storedText
         onEditingFinished: if (text !== storedText) window.studio.edit(key, text)
