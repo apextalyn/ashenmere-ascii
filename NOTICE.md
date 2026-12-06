@@ -11,6 +11,6 @@ The original artwork, screenshots, and documentation created by apextalyn are li
 
 For `blue-marble-compare.png` and `blue-marble-detail.png`, CC BY 4.0 covers apextalyn’s contributions to the Compare screenshot, ASCII conversion, and export crop. The source photograph, [AS17-148-22727 by the Apollo 17 crew, courtesy of NASA Johnson Space Center](https://science.nasa.gov/resource/the-blue-marble/), is in the U.S. public domain, recorded as [`LicenseRef-NASA-US-Public-Domain`](LICENSES/LicenseRef-NASA-US-Public-Domain.txt).
 
-`docs/screenshots/orbit-ascii.gif` is an Ashenmere ASCII GIF export of an original procedural animation by apextalyn. The artwork and ASCII export are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+`docs/screenshots/phase-ascii.gif` (Phase) is an Ashenmere ASCII GIF export of an original procedural animation by apextalyn. The artwork and ASCII export are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
 
 Third-party material remains under its original terms. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for Cascii, Inter, and Qt attribution.

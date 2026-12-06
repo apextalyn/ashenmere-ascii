@@ -29,9 +29,9 @@
 ## ASCII in motion
 
 <p align="center">
-  <img src="docs/screenshots/orbit-ascii.gif" width="560" alt="A gold ringed planet, blue rings, and an orbiting moon rendered in colored ASCII characters">
+  <img src="docs/screenshots/phase-ascii.gif" width="504" alt="Three softly lit waves of ASCII characters travel across a charcoal background">
   <br>
-  <em>Orbit, a 2.4-second GIF exported by Ashenmere ASCII from an original procedural animation by apextalyn. <a href="NOTICE.md">Attribution and license</a>.</em>
+  <em>Phase, a 2.8-second loop exported by Ashenmere ASCII. <a href="NOTICE.md">Attribution and license</a>.</em>
 </p>
 
 Run from the source ZIP or a Git checkout. Prebuilt binaries are currently unavailable. The first launch needs internet access to install the pinned Python dependencies. After setup, conversion runs offline and your media stays on your computer.
