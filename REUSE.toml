@@ -32,6 +32,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 [[annotations]]
 path = [
     "AGENTS.md",
+    "CHANGELOG.md",
     "CITATION.cff",
     "CONTRIBUTING.md",
     "NOTICE.md",
@@ -58,6 +59,7 @@ path = [
     "docs/screenshots/compare-workspace.png",
     "docs/screenshots/phase-ascii.gif",
     "docs/screenshots/startup-workspace.png",
+    "docs/social-preview.jpg",
     "src/ashenmere_ascii/assets/ashenmere-small.svg",
     "src/ashenmere_ascii/assets/ashenmere.ico",
     "src/ashenmere_ascii/assets/ashenmere.png",

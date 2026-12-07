@@ -9,9 +9,10 @@
 <p align="center">Convert images, GIFs, and video to ASCII art locally on Windows and Linux x86_64.</p>
 
 <p align="center">
-  Run from source on <a href="#run-from-source-on-windows">Windows</a> or <a href="#run-from-source-on-linux">Linux</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#use">Use</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="https://github.com/apextalyn/ashenmere-ascii/issues">Report a bug</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -21,11 +22,13 @@
   <em>The Blue Marble by the Apollo 17 crew, courtesy of <a href="https://science.nasa.gov/resource/the-blue-marble/">NASA Johnson Space Center</a>.</em>
 </p>
 
-Compare the original and ASCII side by side as you adjust characters, color, and crop in the live preview. Export PNG, TXT, GIF, APNG, or MP4. MP4 can retain source audio and constant or verified variable frame timing. A project saves your settings, export format, and the path to the original media. All conversion runs on your computer.
+Compare the original and ASCII side by side as you adjust characters, color, and crop in the live preview. All conversion runs on your computer. [See the Phase animation exported as ASCII](docs/screenshots/phase-ascii.gif).
+
+## Install
 
 Run from the source ZIP or a Git checkout. Prebuilt binaries are currently unavailable. The first launch needs internet access to install the pinned Python dependencies. After setup, the app runs offline.
 
-## Run from source on Windows
+### Run from source on Windows
 
 1. Install standard x64 [CPython](https://www.python.org/downloads/windows/) 3.12–3.15 with pip and the `py` command.
 2. [Download the source ZIP](https://github.com/apextalyn/ashenmere-ascii/archive/refs/heads/main.zip) and extract it.
@@ -39,7 +42,7 @@ cd ashenmere-ascii
 .\START.bat
 ```
 
-## Run from source on Linux
+### Run from source on Linux
 
 Use x86_64 Linux with glibc 2.34+, Bash, CPython 3.12–3.15 with `venv` and pip, and a Wayland or X11 desktop. Install the Qt runtime libraries and a monospaced font. Example for Debian 13 or Ubuntu 24.04:
 
@@ -50,6 +53,14 @@ sudo apt install python3-venv fonts-dejavu libegl1 libgl1 libglib2.0-0t64 \
 ```
 
 Extract the [source ZIP](https://github.com/apextalyn/ashenmere-ascii/archive/refs/heads/main.zip) or clone the repository with Git. Open a terminal in the source folder and run `bash START.sh`.
+
+## Use
+
+1. Select **Open media** and choose an image, GIF, or video.
+2. Switch to **Compare** to view the original beside the ASCII result. Adjust the character set, color, and crop in the live preview.
+3. Select **Export** and choose PNG, TXT, GIF, APNG, or MP4. MP4 can retain source audio and constant or verified variable frame timing.
+
+Save a project to reopen your settings and export format later. The project keeps a path to the source file, so keep that file available.
 
 ## License
 
