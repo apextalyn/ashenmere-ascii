@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/blue-marble-compare.png" width="760" alt="The Blue Marble in Ashenmere’s Compare view, with the original photograph on the left and colored ASCII on the right">
+  <img src="docs/screenshots/blue-marble-compare.png" width="800" alt="The Blue Marble in Ashenmere’s Compare view, with the original photograph on the left and colored ASCII on the right">
   <br>
   <em>The Blue Marble by the Apollo 17 crew, courtesy of <a href="https://science.nasa.gov/resource/the-blue-marble/">NASA Johnson Space Center</a>.</em>
 </p>
@@ -69,6 +69,12 @@ Extract the [source ZIP](https://github.com/apextalyn/ashenmere-ascii/archive/re
 
 Save a project to reopen your settings and export format later. The project keeps a path to the source file, so keep that file available.
 
+## Development
+
+[Contributing and tests](CONTRIBUTING.md)
+
 ## License
 
-Created by [apextalyn](https://github.com/apextalyn). Original code is licensed under [GPL-3.0-or-later](LICENSE). Original artwork, screenshots, and documentation are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). See the [copyright notice](NOTICE.md) and [third-party notices](THIRD-PARTY-NOTICES.md) for attribution and upstream terms.
+Original code is licensed under [GPL-3.0-or-later](LICENSE). Original artwork, screenshots, and documentation are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt).
+
+Created by [apextalyn](https://github.com/apextalyn). See the [copyright notice](NOTICE.md) and [third-party notices](THIRD-PARTY-NOTICES.md) for attribution and upstream terms.
