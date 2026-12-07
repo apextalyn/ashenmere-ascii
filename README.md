@@ -9,6 +9,13 @@
 <p align="center">Convert images, GIFs, and video to ASCII art locally on Windows and Linux x86_64.</p>
 
 <p align="center">
+  <a href="https://github.com/apextalyn/ashenmere-ascii/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/apextalyn/ashenmere-ascii/windows.yml?branch=main&amp;event=push&amp;label=Windows%20CI&amp;style=flat-square" alt="Windows CI on main"></a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/actions/workflows/linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/apextalyn/ashenmere-ascii/linux.yml?branch=main&amp;event=push&amp;label=Linux%20CI&amp;style=flat-square" alt="Linux CI on main"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.15-386b62?style=flat-square" alt="Python 3.12 through 3.15"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20license-GPL--3.0--or--later-596274?style=flat-square" alt="Code license GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
   <a href="#install">Install</a> ·
   <a href="#use">Use</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
