@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 apextalyn
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { TextEdit } from "std-widgets.slint";
+import { Caption, Choice, Label, Rule } from "controls.slint";
+
+export component About inherits FocusScope {
+    in property <image> logo;
+    in property <string> version;
+    callback document(bool) -> string;
+    callback open-licenses() -> string;
+    callback dismiss();
+    private property <string> warning;
+    private property <string> page;
+    private property <bool> license;
+    focus-on-tab-navigation: false;
+    init => { gpl.focus(); }
+
+    function back() {
+        root.page = "";
+        if root.license { gpl.focus(); } else { notices.focus(); }
+    }
+    capture-key-pressed(event) => {
+        if event.text != Key.Escape { return reject; }
+        if !event.repeat {
+            if root.page == "" { root.dismiss(); } else { root.back(); }
+        }
+        accept
+    }
+
+    Rectangle {
+        visible: root.page == "";
+        width: min(546px, root.width - 24px);
+        height: layout.preferred-height;
+        background: #18181b;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: #353437;
+        layout := VerticalLayout {
+            padding: 22px; spacing: 15px;
+            HorizontalLayout {
+                spacing: 12px;
+                Image { width: 44px; height: 44px; source: root.logo; accessible-role: none; }
+                VerticalLayout {
+                    Label { text: "Ashenmere ASCII"; font-weight: 600; font-size: 19px; }
+                    Caption { text: "Copyright © 2026 apextalyn"; }
+                }
+                Label { text: "Version " + root.version; color: #f1c697; horizontal-alignment: right; }
+            }
+            Rule {}
+            Label {
+                text: "You may copy, modify and redistribute this application under the GNU General Public License, version 3. It comes without warranty.";
+                wrap: word-wrap;
+            }
+            Caption {
+                text: "The original Ashenmere code is licensed under GPL version 3 or later.";
+                wrap: word-wrap;
+            }
+            if root.warning != "": Label {
+                text: root.warning; wrap: word-wrap; color: #f1c697; accessible-live-region: polite;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                gpl := Choice {
+                    label: "Read GPLv3"; width: 108px;
+                    activated => { root.license = true; root.page = root.document(true); }
+                }
+                notices := Choice {
+                    label: "Notices"; width: 88px;
+                    activated => { root.license = false; root.page = root.document(false); }
+                }
+                Choice {
+                    label: "Licenses folder"; width: 132px;
+                    accessible-description: "Open third-party licenses in File Explorer";
+                    activated => { root.warning = root.open-licenses(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Choice { label: "Close"; width: 84px; selected: true; activated => { root.dismiss(); } }
+            }
+        }
+    }
+    if root.page != "": VerticalLayout {
+        width: min(820px, root.width); height: root.height;
+        padding: 16px; spacing: 12px;
+        HorizontalLayout {
+            spacing: 14px;
+            Choice { label: "Back"; width: 78px; activated => { root.back(); } }
+            Label {
+                text: root.license ? "GNU General Public License v3" : "Notices and credits";
+                font-weight: 600; font-size: 16px; horizontal-stretch: 1;
+            }
+            Choice { label: "Close"; width: 84px; activated => { root.dismiss(); } }
+        }
+        TextEdit {
+            text: root.page;
+            read-only: true;
+            wrap: word-wrap;
+            font-size: 14px;
+            accessible-label: root.license ? "GPLv3 text" : "Notice text";
+            init => { self.focus(); }
+        }
+    }
+}

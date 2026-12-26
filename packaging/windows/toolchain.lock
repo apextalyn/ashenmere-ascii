@@ -1,0 +1,7 @@
+rust-rustc d559b91431082b8a85b37962b3d21c65cc61ae06408ada69f8d1bd9ca75efc7f https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+rust-cargo 68b1137b0fb4af8e3f59e3b04c70a2a399cba65d22f3876b5b0af47c59e10c86 https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+rust-rust-std eea693227714dc4f48a582105d2cd794deaebf37dd0ee6fea5fae737d669c33a https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+rust-rust-mingw 54a03aa8b821b0d0bc4bc826e7e66771483ebaf896fd26d826d67a3bcdfd6006 https://static.rust-lang.org/dist/2026-12-24/rust-mingw-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+rust-rustfmt-preview 4efb88daec973ebec1a693562c9ddac3248b41800f5f703500de1a49b7cbe8d1 https://static.rust-lang.org/dist/2026-12-24/rustfmt-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+rust-clippy-preview 8afbe17957cdb780d32966aecb0a2abca00908cb1dede477fcd1fa8341248aff https://static.rust-lang.org/dist/2026-12-24/clippy-1.101.0-x86_64-pc-windows-gnullvm.tar.xz
+cargo-deny 244ce1116e926a0c16dec32fffcaac92f6580c14768c8609c3be6861291d724c https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-pc-windows-msvc.tar.gz

@@ -1,0 +1,9 @@
+{
+  "source": "pattern.png",
+  "settings": {
+    "width": 320,
+    "height": 180,
+    "columns": 32
+  },
+  "export_format": "PNG"
+}

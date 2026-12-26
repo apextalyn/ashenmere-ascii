@@ -1,0 +1,129 @@
+// SPDX-FileCopyrightText: 2026 apextalyn
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Caption, Choice, Draft, Entry, Label } from "controls.slint";
+
+export struct Bounds { left: float, top: float, right: float, bottom: float }
+
+component Edge inherits VerticalLayout {
+    in property <string> label;
+    in property <float> value;
+    callback edited(string);
+    spacing: 4px;
+    Caption { text: root.label + " (%)"; }
+    Entry {
+        label: root.label + " percent";
+        value: round(root.value * 10000) / 100;
+        commit(v) => { root.edited(v); }
+    }
+}
+
+export component CropEditor inherits Rectangle {
+    in property <image> source;
+    in property <Bounds> initial;
+    private property <Bounds> rect: root.initial;
+    private property <string> warning;
+    private property <bool> valid: root.rect.left < root.rect.right && root.rect.top < root.rect.bottom;
+    callback apply(Bounds);
+    callback cancel();
+
+    background: #101012;
+    function set-edge(edge: int, v: string) {
+        if !v.is-float() || v.to-float() < 0 || v.to-float() > 100 {
+            root.warning = "Enter a percentage from 0 to 100.";
+            return;
+        }
+        root.warning = "";
+        if edge == 0 { root.rect.left = v.to-float() / 100; }
+        if edge == 1 { root.rect.top = v.to-float() / 100; }
+        if edge == 2 { root.rect.right = v.to-float() / 100; }
+        if edge == 3 { root.rect.bottom = v.to-float() / 100; }
+    }
+
+    init => { keys.focus(); }
+    keys := FocusScope {
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if event.text == Key.Escape { root.cancel(); return accept; }
+            reject
+        }
+        VerticalLayout {
+            x: 0px; y: 0px; width: root.width; height: root.height;
+            padding: root.height < 460px ? 9px : 18px; spacing: root.height < 460px ? 6px : 12px;
+            HorizontalLayout {
+                Label { text: "Crop source"; font-size: 19px; font-weight: 600; }
+                Caption { text: "Drag over the image or enter the four edges below."; horizontal-alignment: right; }
+            }
+            Rectangle {
+                vertical-stretch: 1;
+                background: #080809;
+                border-radius: 8px;
+                frame := Rectangle {
+                    private property <float> aspect: root.source.width / max(1, root.source.height);
+                    width: min(parent.width, parent.height * self.aspect);
+                    height: self.width / max(0.00001, self.aspect);
+                    Image {
+                        x: 0px; y: 0px;
+                        width: parent.width; height: parent.height;
+                        source: root.source;
+                        image-fit: fill;
+                        accessible-label: "Uncropped frame";
+                    }
+                    if root.valid: Rectangle {
+                        x: root.rect.left * parent.width;
+                        y: root.rect.top * parent.height;
+                        width: (root.rect.right - root.rect.left) * parent.width;
+                        height: (root.rect.bottom - root.rect.top) * parent.height;
+                        border-width: 2px; border-color: #ffffff;
+                        background: #ffffff13;
+                        for f in [0.33333, 0.66666]: Rectangle {
+                            width: 1px; x: parent.width * f; background: #ffffff55;
+                        }
+                        for f in [0.33333, 0.66666]: Rectangle {
+                            height: 1px; y: parent.height * f; background: #ffffff55;
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: crosshair;
+                        moved => {
+                            if !self.pressed { return; }
+                            let a = self.pressed-x / self.width;
+                            let b = self.pressed-y / self.height;
+                            let x = clamp(self.mouse-x / self.width, 0, 1);
+                            let y = clamp(self.mouse-y / self.height, 0, 1);
+                            root.warning = "";
+                            root.rect = { left: min(a, x), top: min(b, y), right: max(a, x), bottom: max(b, y) };
+                        }
+                    }
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                Edge { label: "Left"; value: root.rect.left; edited(v) => { root.set-edge(0,v); } }
+                Edge { label: "Top"; value: root.rect.top; edited(v) => { root.set-edge(1,v); } }
+                Edge { label: "Right"; value: root.rect.right; edited(v) => { root.set-edge(2,v); } }
+                Edge { label: "Bottom"; value: root.rect.bottom; edited(v) => { root.set-edge(3,v); } }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                Choice {
+                    width: 104px; label: "Full frame";
+                    activated => {
+                        root.warning = "";
+                        root.rect = { left: 0, top: 0, right: 1, bottom: 1 };
+                    }
+                }
+                Caption {
+                    text: Draft.pending ? "Press Enter to apply the value." : !root.valid ? "Enter a positive width and height." : root.warning;
+                    color: #efbe92; accessible-live-region: polite;
+                    wrap: word-wrap; horizontal-stretch: 1;
+                }
+                Choice { width: 92px; label: "Cancel"; activated => { root.cancel(); } }
+                Choice {
+                    width: 110px; label: "Apply crop"; selected: true; primary: true; enabled: root.valid && !Draft.pending && root.warning == "";
+                    activated => { root.apply(root.rect); }
+                }
+            }
+        }
+    }
+}

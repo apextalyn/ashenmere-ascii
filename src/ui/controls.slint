@@ -1,0 +1,264 @@
+// SPDX-FileCopyrightText: 2026 apextalyn
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { CheckBox, ComboBox, LineEdit, Slider } from "std-widgets.slint";
+
+export global Draft {
+    in-out property <bool> pending;
+}
+
+export component Label inherits Text {
+    color: #e6e1da;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Caption inherits Label {
+    color: #b4aea5;
+    font-size: 12px;
+}
+
+export component Section inherits Caption {
+    font-weight: 600;
+    color: #d3b797;
+    font-size: 11px;
+    letter-spacing: 1.1px;
+    height: 20px;
+}
+
+export component Rule inherits Rectangle { height: 1px; background: #353437; }
+
+export component Choice inherits Rectangle {
+    in property <string> label;
+    in property <bool> enabled: true;
+    in property <bool> selected;
+    in property <bool> checkable;
+    in property <bool> quiet;
+    in property <bool> primary;
+    callback activated();
+
+    preferred-height: 34px;
+    min-height: 30px;
+    vertical-stretch: 0;
+    border-radius: 6px;
+    border-color: selected ? #755132 : #f6cc9a;
+    border-width: keys.has-focus ? 2px : 0px;
+    background: self.enabled && pointer.pressed ? #b4aea5 :
+                self.enabled && primary ? (pointer.has-hover ? #ffdbaf : #f1c697) :
+                self.enabled && selected ? (pointer.has-hover ? white : #e6e1da) :
+                self.enabled && pointer.has-hover ? #353437 : quiet ? transparent : #29282b;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-enabled: enabled;
+    accessible-checkable: checkable;
+    accessible-checked: selected && checkable;
+    accessible-action-default => { if root.enabled { root.activated(); } }
+    forward-focus: keys;
+
+    Text {
+        text: root.label;
+        vertical-alignment: center;
+        color: !root.enabled ? #928d87 : (root.selected || pointer.pressed) ? #0e0e10 : #e6e1da;
+        font-weight: root.selected ? 600 : 400;
+        horizontal-alignment: center;
+        overflow: elide;
+        accessible-role: none;
+    }
+    pointer := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: MouseCursor.pointer;
+        clicked => { keys.focus(); root.activated(); }
+    }
+    keys := FocusScope {
+        width: parent.width;
+        height: parent.height;
+        enabled: root.enabled;
+        // Let TouchArea handle the first press and move focus on a completed click.
+        focus-on-click: false;
+        key-pressed(event) => {
+            if event.text == Key.Space || event.text == Key.Return {
+                if !event.repeat { root.activated(); }
+                return accept;
+            }
+            reject
+        }
+    }
+}
+
+// Keep incomplete edits local, including an empty field or a leading minus.
+export component Entry inherits LineEdit {
+    in property <string> value;
+    in property <string> label;
+    private property <bool> dirty;
+    callback commit(string);
+
+    height: 32px;
+    font-size: 13px;
+    accessible-label: label;
+    text: value;
+    changed value => {
+        if !self.has-focus || !self.dirty { self.text = self.value; }
+    }
+    edited(_) => { self.dirty = true; Draft.pending = true; }
+    function finish() {
+        if self.dirty {
+            self.dirty = false;
+            Draft.pending = false;
+            root.commit(self.text);
+        }
+        self.text = self.value;
+    }
+    accepted(_) => { self.finish(); }
+    changed has-focus => {
+        if self.has-focus { self.select-all(); }
+        else { self.finish(); }
+    }
+    key-pressed(event) => {
+        if event.text == Key.Escape {
+            Draft.pending = false;
+            self.dirty = false;
+            self.text = self.value;
+            return accept;
+        }
+        reject
+    }
+}
+
+export component Field inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <string> placeholder;
+    in property <bool> enabled: true;
+    in property <bool> swatch;
+    in property <color> tint;
+    callback commit(string);
+
+    spacing: 6px;
+    height: 32px;
+    Text { text: root.label; color: #e6e1da; vertical-alignment: center; accessible-role: none; }
+    if root.swatch: Rectangle {
+        y: (parent.height - self.height) / 2;
+        width: 18px; height: 18px;
+        border-width: 1px; border-radius: 4px; border-color: #b4aea5;
+        background: root.tint;
+    }
+    Entry {
+        label: root.label;
+        width: parent.width * 0.65 - (root.swatch ? 24px : 0px);
+        value: root.value;
+        enabled: root.enabled;
+        placeholder-text: root.placeholder;
+        commit(v) => { root.commit(v); }
+    }
+}
+
+export component MenuChoice inherits ComboBox {
+    in property <string> value;
+    in property <string> label;
+    callback commit(string);
+
+    accessible-label: label;
+    height: 32px;
+    current-value: value;
+    changed value => { self.current-value = self.value; }
+    selected(v) => {
+        if v != self.value { root.commit(v); }
+        self.current-value = self.value;
+    }
+}
+
+export component Select inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    in property <[string]> options;
+    in property <bool> enabled: true;
+    callback commit(string);
+
+    height: 32px;
+    spacing: 6px;
+    Text { text: root.label; color: #e6e1da; vertical-alignment: center; accessible-role: none; }
+    forward-focus: combo;
+    out property <bool> focused: combo.has-focus;
+    combo := MenuChoice {
+        width: 65%;
+        label: root.label;
+        model: root.options;
+        enabled: root.enabled;
+        value: root.value;
+        commit(v) => { root.commit(v); }
+    }
+}
+
+export component SwitchRow inherits CheckBox {
+    in property <bool> value;
+    callback commit(string);
+
+    height: 28px;
+    checked: value;
+    changed value => { self.checked = self.value; }
+    toggled => {
+        root.commit(self.checked ? "true" : "false");
+        self.checked = self.value;
+    }
+}
+
+export component DeviceRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <[string]> options;
+    in property <int> selection;
+    in property <bool> enabled;
+    callback commit(int);
+
+    height: 32px;
+    spacing: 3px;
+    Label { width: 26%; text: root.label; }
+    for option[i] in root.options: Choice {
+        width: (root.width * 0.74 - 9px) / 3;
+        label: option; accessible-label: root.label + " " + option;
+        checkable: true;
+        selected: root.selection == i;
+        enabled: root.enabled;
+        activated => { if !self.selected { root.commit(i); } }
+    }
+}
+
+export component Adjustment inherits HorizontalLayout {
+    in property <string> label;
+    in property <float> low;
+    in property <float> high;
+    in property <float> step: 0.01;
+    in property <float> value;
+    in property <bool> enabled: true;
+    callback commit(string);
+
+    height: 32px;
+    spacing: 8px;
+    Text {
+        width: 77px;
+        text: root.label;
+        color: #e6e1da;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    changed value => { knob.value = root.value; }
+    knob := Slider {
+        accessible-label: root.label;
+        enabled: root.enabled;
+        value: root.value;
+        minimum: root.low;
+        maximum: root.high;
+        step: root.step;
+        changed(n) => {
+            root.commit(round(n * 1000) / 1000);
+            self.value = root.value;
+        }
+    }
+    Entry {
+        width: 76px;
+        label: root.label + " value";
+        value: round(root.value * 1000) / 1000;
+        enabled: root.enabled;
+        horizontal-alignment: right;
+        commit(v) => { root.commit(v); }
+    }
+}

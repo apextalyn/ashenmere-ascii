@@ -1,0 +1,15 @@
+/.runtime/
+/dist/
+/target/
+/Ashenmere Data/
+/.venv/
+__pycache__/
+*.pyc
+*.pdb
+/*.zip
+/*.log
+
+# Local registry and verification data from the matching source ZIP
+/vendor/
+/.cargo/config.toml
+/SOURCE-SHA256SUMS.txt

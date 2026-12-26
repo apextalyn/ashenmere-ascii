@@ -1,0 +1,264 @@
+{
+  "font": [
+    "consola.ttf",
+    "cf00b507b3286870cc5064ebd0633c303f70b491a4af25eec2d32df413db0179"
+  ],
+  "synthetic_rgb_sha256": "27fb6623c163e49189c1eaf5ac1bcca6acc2569a30fe52fef17ac809b661c382",
+  "renders": {
+    "startup": {
+      "settings": {
+        "width": 1440,
+        "height": 720,
+        "fps": 24.0,
+        "seconds": 5,
+        "start": 0,
+        "keep_audio": true,
+        "hardware_encode": false,
+        "ramp": "Detailed",
+        "custom": "",
+        "color": "Original",
+        "background": "#000000",
+        "brightness": 0,
+        "contrast": 1.0,
+        "gamma": 1.0,
+        "saturation": 1.0,
+        "sharpen": 0.0,
+        "invert": false,
+        "transparent": false,
+        "fit": "Contain",
+        "loop": "Repeat",
+        "columns": 200,
+        "font_ratio": 0.7,
+        "luminance": 1,
+        "crop": "",
+        "font": "",
+        "color_lift": 0.12,
+        "gradient_low": "#2544b8",
+        "gradient_high": "#b9f6ff"
+      },
+      "grid_shape": [
+        70,
+        200
+      ],
+      "atlas_shape": [
+        68,
+        11,
+        8
+      ],
+      "mode": "RGB",
+      "active_count": 12460,
+      "sha256": {
+        "ids": "dd19aa844b9ccd8135e92eaa6f271655be7149a66c310aabf945ea67efc33e63",
+        "ink": "df25a3c5eac160149ffcb4c0a0f1947dd3c61d2387129c527a21e0e224842299",
+        "active": "a43e236123be3fc50d62597ec44463e37cb35a36f6336dfcc0775552e0d44c8a",
+        "masks": "6cbf3a03c6e21576ddce5883200c6dc23ee7ec3d69e94787e5cc18a79dcee546",
+        "text": "0c4c52b0c13802be07a9615ebf0268f613501a684befb7df65a2e0e680a5a47b",
+        "pixels": "b431ae820cce287aabb88333ab98f6c17e52284b234b79da021efca9c03bca10"
+      }
+    },
+    "auto": {
+      "settings": {
+        "width": 2000,
+        "height": 1124,
+        "fps": 24.0,
+        "seconds": 5,
+        "start": 0,
+        "keep_audio": true,
+        "hardware_encode": false,
+        "ramp": "Detailed",
+        "custom": "",
+        "color": "Original",
+        "background": "#000000",
+        "brightness": 0,
+        "contrast": 1.0,
+        "gamma": 1.0,
+        "saturation": 1.0,
+        "sharpen": 0.0,
+        "invert": false,
+        "transparent": false,
+        "fit": "Contain",
+        "loop": "Repeat",
+        "columns": 200,
+        "font_ratio": 0.7,
+        "luminance": 1,
+        "crop": "",
+        "font": "",
+        "color_lift": 0.12,
+        "gradient_low": "#2544b8",
+        "gradient_high": "#b9f6ff"
+      },
+      "grid_shape": [
+        79,
+        200
+      ],
+      "atlas_shape": [
+        68,
+        15,
+        10
+      ],
+      "mode": "RGB",
+      "active_count": 15800,
+      "sha256": {
+        "ids": "ffddb42abd1ca5469e373802db9e78a905ae01ae7a51b44224af0bcc23b67af0",
+        "ink": "48cbe3ece1287ae3c711cc43b14b146df3d93b1f353659f500a52cb11fffcb5b",
+        "active": "361117b938ef1e7cecb0a453a6a9e2ff0b4e812688f5377d94adf6302465fc42",
+        "masks": "65ddb85a7169942366c3b25b4971e87ce7ca6c85da4bf673e204ad442c5dbb14",
+        "text": "3d3ec7704b8350f1de218cc8758c1ca0b9c03536320521ed9d0ef938beda13d2",
+        "pixels": "06dd16ee2cc9197a78f13a1f412d49687a242ef4140957df50d4c0ea083f7f87"
+      }
+    },
+    "alpha": {
+      "settings": {
+        "width": 1440,
+        "height": 720,
+        "fps": 24.0,
+        "seconds": 5,
+        "start": 0,
+        "keep_audio": true,
+        "hardware_encode": false,
+        "ramp": "Detailed",
+        "custom": "",
+        "color": "Original",
+        "background": "#000000",
+        "brightness": 0,
+        "contrast": 1.0,
+        "gamma": 1.0,
+        "saturation": 1.0,
+        "sharpen": 0.0,
+        "invert": false,
+        "transparent": true,
+        "fit": "Contain",
+        "loop": "Repeat",
+        "columns": 200,
+        "font_ratio": 0.7,
+        "luminance": 1,
+        "crop": "",
+        "font": "",
+        "color_lift": 0.12,
+        "gradient_low": "#2544b8",
+        "gradient_high": "#b9f6ff"
+      },
+      "grid_shape": [
+        70,
+        200
+      ],
+      "atlas_shape": [
+        68,
+        11,
+        8
+      ],
+      "mode": "RGBA",
+      "active_count": 12460,
+      "sha256": {
+        "ids": "011c448dfffeff44b5194954b33acb87e4e7d9311580ca5c25459fe4261a7116",
+        "ink": "407ebd5273da356e1b6ac7a217fd20faa5015dd831d2d1d2dc67ff3edbe96ca9",
+        "active": "a43e236123be3fc50d62597ec44463e37cb35a36f6336dfcc0775552e0d44c8a",
+        "masks": "6cbf3a03c6e21576ddce5883200c6dc23ee7ec3d69e94787e5cc18a79dcee546",
+        "text": "500a37143701af0e3f8268b46cafdf8e4a1e502b3c0e5aaa19b9f85fb48ebdbe",
+        "pixels": "cb8927e8fd8d3f9eabc98b3c4f0c320cf582803ed7321591de254c12965a2928"
+      }
+    },
+    "contrast": {
+      "settings": {
+        "width": 1440,
+        "height": 720,
+        "fps": 24.0,
+        "seconds": 5,
+        "start": 0,
+        "keep_audio": true,
+        "hardware_encode": false,
+        "ramp": "Detailed",
+        "custom": "",
+        "color": "Gradient",
+        "background": "#a23c7f",
+        "brightness": 0,
+        "contrast": 1.28,
+        "gamma": 0.79,
+        "saturation": 1.0,
+        "sharpen": 0.0,
+        "invert": false,
+        "transparent": false,
+        "fit": "Contain",
+        "loop": "Repeat",
+        "columns": 200,
+        "font_ratio": 0.7,
+        "luminance": 35,
+        "crop": "",
+        "font": "",
+        "color_lift": 0.12,
+        "gradient_low": "#2544b8",
+        "gradient_high": "#b9f6ff"
+      },
+      "grid_shape": [
+        70,
+        200
+      ],
+      "atlas_shape": [
+        68,
+        11,
+        8
+      ],
+      "mode": "RGB",
+      "active_count": 11645,
+      "sha256": {
+        "ids": "e49a80b181244ab67344227705bcf9a80ea772cbc041c5dda6aff2e2b273bdde",
+        "ink": "6a85b23a6c52b56c2a4ce6d595a46b3fb49204ce607249a777fff3ce3d2c26ca",
+        "active": "9403e17bb71764bc6e1c6ba358de008e5c7cab25008f95b18c9b30d12ee0144b",
+        "masks": "6cbf3a03c6e21576ddce5883200c6dc23ee7ec3d69e94787e5cc18a79dcee546",
+        "text": "bc3777a79413c016a35838110f63fffbd14969a743e3403eca243944e61c5344",
+        "pixels": "10f44ca020b443bda39d930c8cb30a65ccd129303c2cb7efa094aa8df0259681"
+      }
+    },
+    "crop": {
+      "settings": {
+        "width": 375,
+        "height": 517,
+        "fps": 24.0,
+        "seconds": 5,
+        "start": 0,
+        "keep_audio": true,
+        "hardware_encode": false,
+        "ramp": "Detailed",
+        "custom": " .#@",
+        "color": "Original",
+        "background": "#000000",
+        "brightness": 0,
+        "contrast": 1.0,
+        "gamma": 1.0,
+        "saturation": 1.0,
+        "sharpen": 0.3,
+        "invert": false,
+        "transparent": false,
+        "fit": "Cover",
+        "loop": "Repeat",
+        "columns": 55,
+        "font_ratio": 0.7,
+        "luminance": 1,
+        "crop": "0.1,0.07,0.93,0.7",
+        "font": "",
+        "color_lift": 0.12,
+        "gradient_low": "#2544b8",
+        "gradient_high": "#b9f6ff"
+      },
+      "grid_shape": [
+        53,
+        55
+      ],
+      "atlas_shape": [
+        4,
+        10,
+        8
+      ],
+      "mode": "RGB",
+      "active_count": 2177,
+      "sha256": {
+        "ids": "ffd38525324abd047dd3755453fcedb8997b45a8fac211e500a773a17fad9d84",
+        "ink": "d53b6384b3b364df6aec8180cc820b1d8ffa3b3e2fa3947a1f9ab35b1173b764",
+        "active": "ec0d574d4f192afd06381148a675cfdfde2a05d2e64db4434c59bb1ae02cf419",
+        "masks": "50e0135a7270d5b5bddb907a2bc005e54a27e5094d47ffbf81899aa4db2807c4",
+        "text": "88aab35591672dd9b3d728e86be9ca3314bf59e1efa0791a301374ec84774930",
+        "pixels": "40b918f15dbe68e15246794f5c7824f0cb75f4e875ce06f3287f9486b08bfdd9"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "ashenmere-ascii"
+version = "0.1.0"
+description = "Turn images, animations and video into ASCII art on Windows."
+repository = "https://github.com/apextalyn/ashenmere-ascii"
+license = "GPL-3.0-or-later"
+edition = "2024"
+publish = false
+
+[dependencies]
+freetype-rs = "0.39"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+same-file = "1"
+num-rational = { version = "0.4.2", default-features = false, features = ["std"] }
+gif = "0.14.2"
+png = "0.18.1"
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "unstable-winit-030"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_Controls_Dialogs","Win32_UI_WindowsAndMessaging","Win32_System_Console","Win32_System_LibraryLoader","Win32_Foundation","Win32_Storage_FileSystem","Win32_System_DataExchange","Win32_System_Memory","Win32_System_Ole","Win32_Media_Audio","Win32_Media_Multimedia","Win32_UI_Input_KeyboardAndMouse"] }
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+sha2 = "0.11.3"
+
+[profile.release]
+strip = "symbols"

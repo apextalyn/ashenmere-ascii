@@ -1,0 +1,303 @@
+// SPDX-FileCopyrightText: 2026 apextalyn
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { ScrollView } from "std-widgets.slint";
+import { Adjustment, Caption, Choice, DeviceRow, Field, Rule, Section, Select, SwitchRow } from "controls.slint";
+
+export enum Setting {
+    ramp, custom, columns, ratio, luminance, color, background, gradient-low, gradient-high,
+    brightness, contrast, gamma, saturation, sharpen, invert, transparent, fit, color-lift,
+    canvas, width, height, format, zoom, fps, start, duration, looping, audio, renderer, encoder
+}
+
+export struct Values {
+    ramp: string, custom: string, columns: int, ratio: float, luminance: int,
+    color: string, background: string, gradient-low: string, gradient-high: string,
+    matte: color, low: color, high: color,
+    brightness: float, contrast: float, gamma: float, saturation: float, sharpen: float,
+    invert: bool, transparent: bool, fit: string, color-lift: float,
+    canvas: string, width: int, height: int, format: string, zoom: string,
+    fps: string, start: string, duration: string, looping: string, audio: bool, renderer: int, encoder: int,
+}
+
+export component SettingsPanel inherits Rectangle {
+    in property <Values> data;
+    in property <[string]> formats;
+    in property <bool> editable;
+    in property <bool> compact;
+    in property <bool> animated;
+    in property <bool> has-audio;
+    in property <bool> can-copy;
+    in property <bool> can-export;
+    private property <bool> output;
+    callback edit(Setting, string);
+    callback reset();
+    callback full-source();
+    callback copy-text();
+    callback export-media();
+
+    background: #18181b;
+    border-radius: 9px;
+    VerticalLayout {
+        padding: root.compact ? 8px : 12px;
+        spacing: root.compact ? 5px : 9px;
+        HorizontalLayout {
+            spacing: 4px;
+            Choice {
+                label: "Appearance"; quiet: true; checkable: true;
+                selected: !root.output;
+                activated => { root.output = false; appearance.content-y = 0px; if root.editable { characters.focus(); } }
+            }
+            Choice {
+                label: "Output"; quiet: true; checkable: true;
+                selected: root.output;
+                activated => { root.output = true; output-area.content-y = 0px; if root.editable { canvas.focus(); } }
+            }
+        }
+        Rule {}
+        Rectangle {
+            vertical-stretch: 1;
+            appearance := ScrollView {
+                visible: !root.output;
+                horizontal-scrollbar-policy: always-off;
+                content-width: self.visible-width;
+                content-height: items.preferred-height;
+                items := VerticalLayout {
+                    x: 0px; y: 0px;
+                    width: appearance.visible-width - 8px;
+                    height: self.preferred-height;
+                    spacing: 6px;
+                    alignment: start;
+                    Section { text: "GRID"; }
+                    characters := Select {
+                        label: "Characters";
+                        value: root.data.ramp;
+                        enabled: root.editable;
+                        options: ["Detailed", "Classic", "Binary", "Blocks", "Minimal", "Fine lines", "Dots", "Dense"];
+                        commit(v) => { root.edit(Setting.ramp, v); }
+                    }
+                    Field {
+                        label: "Custom"; placeholder: "Use preset";
+                        enabled: root.editable; value: root.data.custom;
+                        commit(v) => { root.edit(Setting.custom, v); }
+                    }
+                    Adjustment {
+                        label: "Columns"; low: 20; high: 400; step: 1;
+                        enabled: root.editable; value: root.data.columns;
+                        commit(v) => { root.edit(Setting.columns, v); }
+                    }
+                    Adjustment {
+                        label: "Font ratio"; low: 0.35; high: 1;
+                        enabled: root.editable; value: root.data.ratio;
+                        commit(v) => { root.edit(Setting.ratio, v); }
+                    }
+                    Adjustment {
+                        label: "Luminance"; low: 0; high: 255; step: 1;
+                        enabled: root.editable; value: root.data.luminance;
+                        commit(v) => { root.edit(Setting.luminance, v); }
+                    }
+                    Section { text: "COLOR AND TONE"; }
+                    Select {
+                        label: "Color";
+                        value: root.data.color;
+                        enabled: root.editable;
+                        options: ["Original", "White", "Cyan", "Amber", "Green", "Pink", "Ice", "Gradient"];
+                        commit(v) => { root.edit(Setting.color, v); }
+                    }
+                    if root.data.color == "Gradient": Field {
+                        label: "Gradient low"; swatch: true; tint: root.data.low;
+                        enabled: root.editable; value: root.data.gradient-low;
+                        commit(v) => { root.edit(Setting.gradient-low, v); }
+                    }
+                    if root.data.color == "Gradient": Field {
+                        label: "Gradient high"; swatch: true; tint: root.data.high;
+                        enabled: root.editable; value: root.data.gradient-high;
+                        commit(v) => { root.edit(Setting.gradient-high, v); }
+                    }
+                    Adjustment {
+                        label: "Brightness"; low: -1; high: 1;
+                        enabled: root.editable; value: root.data.brightness;
+                        commit(v) => { root.edit(Setting.brightness, v); }
+                    }
+                    Adjustment {
+                        label: "Contrast"; low: 0.1; high: 3;
+                        enabled: root.editable; value: root.data.contrast;
+                        commit(v) => { root.edit(Setting.contrast, v); }
+                    }
+                    Field {
+                        label: "Background"; swatch: true; tint: root.data.matte;
+                        enabled: root.editable && !root.data.transparent; value: root.data.background;
+                        commit(v) => { root.edit(Setting.background, v); }
+                    }
+                    SwitchRow {
+                        text: "Transparent background";
+                        enabled: root.editable; value: root.data.transparent;
+                        commit(v) => { root.edit(Setting.transparent, v); }
+                    }
+                    if root.data.transparent && root.data.format != "PNG" && root.data.format != "APNG": Caption {
+                        wrap: word-wrap;
+                        text: root.data.format == "MP4" ? "MP4 fills transparent areas with black." :
+                              root.data.format == "GIF" ? "GIF has binary transparency. Use APNG for soft edges." :
+                              "Transparency changes how characters are selected.";
+                    }
+                    Section { text: "DETAIL"; }
+                    Adjustment {
+                        label: "Gamma"; low: 0.1; high: 4;
+                        enabled: root.editable; value: root.data.gamma;
+                        commit(v) => { root.edit(Setting.gamma, v); }
+                    }
+                    Adjustment {
+                        label: "Saturation"; low: 0; high: 3;
+                        enabled: root.editable; value: root.data.saturation;
+                        commit(v) => { root.edit(Setting.saturation, v); }
+                    }
+                    Adjustment {
+                        label: "Sharpness"; low: 0; high: 2;
+                        enabled: root.editable; value: root.data.sharpen;
+                        commit(v) => { root.edit(Setting.sharpen, v); }
+                    }
+                    if root.data.color == "Original": Adjustment {
+                        label: "Color lift"; low: 0; high: 1;
+                        enabled: root.editable; value: root.data.color-lift;
+                        commit(v) => { root.edit(Setting.color-lift, v); }
+                    }
+                    SwitchRow {
+                        text: "Invert image";
+                        enabled: root.editable; value: root.data.invert;
+                        commit(v) => { root.edit(Setting.invert, v); }
+                    }
+                    Select {
+                        label: "Framing"; options: ["Contain", "Cover"];
+                        enabled: root.editable; value: root.data.fit;
+                        commit(v) => { root.edit(Setting.fit, v); }
+                    }
+                }
+            }
+            output-area := ScrollView {
+                visible: root.output;
+                horizontal-scrollbar-policy: always-off;
+                content-width: self.visible-width;
+                content-height: output-items.preferred-height;
+                changed visible-height => {
+                    if canvas.focused || format.focused {
+                        let top = format.focused ? format.y : canvas.y;
+                        self.content-y = min(0px, max(self.visible-height - self.content-height, 8px - top));
+                    }
+                }
+                output-items := VerticalLayout {
+                    x: 0px; y: 0px;
+                    width: output-area.visible-width - 8px;
+                    height: self.preferred-height;
+                    spacing: 4px;
+                    alignment: start;
+                    canvas := Select {
+                        label: "Canvas";
+                        options: ["Auto (sharp)", "Original size", "Square (720 × 720)", "HD (1280 × 720)",
+                                  "Full HD (1920 × 1080)", "Portrait Full HD (1080 × 1920)", "Custom"];
+                        enabled: root.editable; value: root.data.canvas;
+                        commit(v) => { root.edit(Setting.canvas, v); }
+                    }
+                    if root.data.canvas == "Custom": Field {
+                        label: "Width (px)"; enabled: root.editable; value: root.data.width;
+                        commit(v) => { root.edit(Setting.width, v); }
+                    }
+                    if root.data.canvas == "Custom": Field {
+                        label: "Height (px)"; enabled: root.editable; value: root.data.height;
+                        commit(v) => { root.edit(Setting.height, v); }
+                    }
+                    if !root.animated: HorizontalLayout {
+                        spacing: 6px;
+                        for name[i] in ["PNG", "TXT"]: Choice {
+                            label: name;
+                            accessible-description: i == 0 ? "Ctrl+P" : "Ctrl+T";
+                            checkable: true;
+                            selected: root.data.format == name;
+                            enabled: root.editable;
+                            activated => { root.edit(Setting.format, name); }
+                        }
+                    }
+                    format := Select {
+                        visible: root.animated;
+                        label: "Format"; options: root.formats;
+                        enabled: root.editable && root.animated; value: root.data.format;
+                        commit(v) => { root.edit(Setting.format, v); }
+                    }
+                    Section { text: "ACCELERATION"; }
+                    DeviceRow {
+                        label: "Renderer"; options: ["Auto", "CPU", "GPU"];
+                        enabled: root.editable; selection: root.data.renderer;
+                        commit(i) => { root.edit(Setting.renderer, i); }
+                    }
+                    if root.data.format == "MP4": DeviceRow {
+                        label: "Encoder"; options: ["Auto", "x264", "NVENC"];
+                        enabled: root.editable; selection: root.data.encoder;
+                        commit(i) => { root.edit(Setting.encoder, i); }
+                    }
+                    Caption {
+                        wrap: word-wrap;
+                        text: root.data.format == "MP4" ?
+                            "GPU uses Direct3D 11. x264 uses the CPU. NVENC requires an NVIDIA GPU." :
+                            "GPU uses Direct3D 11. Auto keeps small jobs on the CPU.";
+                    }
+                    if root.animated: VerticalLayout {
+                        spacing: 6px;
+                        Section { text: "CLIP"; }
+                        Field {
+                            label: "Start (s)"; enabled: root.editable; value: root.data.start;
+                            commit(v) => { root.edit(Setting.start, v); }
+                        }
+                        Field {
+                            label: "Duration (s)"; enabled: root.editable; value: root.data.duration;
+                            commit(v) => { root.edit(Setting.duration, v); }
+                        }
+                        Field {
+                            label: "FPS"; placeholder: "Source";
+                            enabled: root.editable; value: root.data.fps;
+                            commit(v) => { root.edit(Setting.fps, v); }
+                        }
+                        Select {
+                            label: "Loop"; options: ["Repeat", "Ping-pong"];
+                            enabled: root.editable; value: root.data.looping;
+                            commit(v) => { root.edit(Setting.looping, v); }
+                        }
+                        if root.has-audio && root.data.format == "MP4": SwitchRow {
+                            text: "Keep source audio";
+                            enabled: root.editable && root.data.looping == "Repeat";
+                            value: root.data.audio && root.data.looping == "Repeat";
+                            commit(v) => { root.edit(Setting.audio, v); }
+                        }
+                        if root.has-audio && root.data.format == "MP4" && root.data.looping == "Ping-pong": Caption {
+                            text: "Ping-pong exports without audio.";
+                        }
+                        Choice {
+                            label: "Use full source";
+                            enabled: root.editable;
+                            activated => { root.full-source(); }
+                        }
+                    }
+                }
+            }
+        }
+        Rule {}
+        HorizontalLayout {
+            spacing: 6px;
+            Choice {
+                label: "Reset settings"; accessible-description: "Ctrl+R";
+                enabled: root.editable;
+                activated => { root.reset(); }
+            }
+            Choice {
+                label: "Copy ASCII"; accessible-description: "Ctrl+Shift+C";
+                enabled: root.can-copy;
+                activated => { root.copy-text(); }
+            }
+        }
+        Choice {
+            label: "Export " + root.data.format; primary: true;
+            accessible-label: "Export"; accessible-description: "Ctrl+E · " + root.data.format;
+            selected: true; enabled: root.can-export;
+            height: root.compact ? 32px : 38px;
+            activated => { root.export-media(); }
+        }
+    }
+}

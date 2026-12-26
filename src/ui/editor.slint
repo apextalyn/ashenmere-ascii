@@ -1,0 +1,441 @@
+// SPDX-FileCopyrightText: 2026 apextalyn
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { Slider, ScrollView, Palette } from "std-widgets.slint";
+import { Caption, Choice, Draft, Label, MenuChoice, Rule } from "controls.slint";
+import { SettingsPanel, Setting, Values } from "settings.slint";
+import { CropEditor, Bounds } from "crop.slint";
+import { About } from "about.slint";
+import "../../assets/Inter.ttf";
+export { Bounds, Setting, Values }
+
+export enum Command {
+    open, open-project, save-project, save, copy, reset, full-source, cancel,
+    original, ascii, compare, crop, clear-crop, play, restart, monitor, exit
+}
+
+component Preview inherits Rectangle {
+    in property <image> frame;
+    in property <image> logo;
+    in property <bool> short;
+    in property <bool> loaded;
+    in property <bool> opening;
+    in property <bool> compare;
+    in property <bool> hovering;
+    in property <string> zoom;
+
+    background: #0a0a0b;
+    border-radius: 8px;
+    border-color: root.hovering ? #f1c697 : #302f31;
+    border-width: 1px;
+    clip: true;
+    if root.loaded: scroll := ScrollView {
+        x: 8px; y: 8px;
+        width: parent.width - 16px;
+        height: parent.height - 16px;
+        private property <float> scale: root.zoom == "200%" ? 2 : 1;
+        private property <length> fw: max(1, root.frame.width) * 1phx;
+        private property <length> fh: max(1, root.frame.height) * 1phx;
+        private property <float> factor: root.zoom == "Fit" ?
+            min(self.visible-width / self.fw, self.visible-height / self.fh) : self.scale;
+        content-width: max(self.visible-width, self.fw * self.factor);
+        content-height: max(self.visible-height, self.fh * self.factor);
+        mouse-drag-pan-enabled: root.zoom != "Fit";
+        horizontal-scrollbar-policy: root.zoom == "Fit" ? always-off : as-needed;
+        vertical-scrollbar-policy: root.zoom == "Fit" ? always-off : as-needed;
+        changed content-width => { self.content-x = (self.visible-width - self.content-width) / 2; }
+        changed content-height => { self.content-y = (self.visible-height - self.content-height) / 2; }
+
+        picture := Image {
+            x: (scroll.content-width - self.width) / 2;
+            y: (scroll.content-height - self.height) / 2;
+            width: scroll.fw * scroll.factor;
+            height: scroll.fh * scroll.factor;
+            source: root.frame;
+            image-fit: fill;
+            accessible-label: "Image preview";
+        }
+        if root.compare: Rectangle {
+            x: scroll.content-width / 2;
+            y: picture.y;
+            height: picture.height;
+            width: 1px;
+            background: #e6e1da80;
+        }
+    }
+    if !root.loaded: VerticalLayout {
+        width: parent.width; height: parent.height;
+        alignment: center; spacing: 10px;
+        HorizontalLayout {
+            alignment: center;
+            Image { width: root.short ? 42px : 82px; height: self.width; source: root.logo; accessible-role: none; }
+        }
+        Label {
+            text: root.opening ? "Opening media…" : root.hovering ? "Drop to open" : "Open media to begin";
+            font-size: 19px; font-weight: 600; horizontal-alignment: center;
+        }
+        Caption {
+            text: root.opening ? "" : "Drop an image or video, or press Ctrl+O";
+            horizontal-alignment: center;
+        }
+    }
+}
+
+component PositionSlider inherits Slider {
+    in property <float> actual;
+    value: actual;
+    changed actual => { self.value = self.actual; }
+}
+
+export component Editor inherits Window {
+    in property <string> caption;
+    in property <string> filename;
+    in property <string> info;
+    in property <string> summary;
+    in property <string> status;
+    in property <bool> loaded;
+    in property <bool> opening;
+    in property <bool> animated;
+    in property <bool> has-audio;
+    in property <bool> monitor;
+    in property <bool> playing;
+    in property <bool> busy;
+    in property <bool> can-copy;
+    in property <bool> valid;
+    in property <bool> bench;
+    in property <bool> hovering;
+    in property <image> preview;
+    in property <int> mode;
+    in property <float> position;
+    in property <float> duration;
+    in property <string> clock;
+    in property <float> progress;
+    in property <Values> data;
+    in property <[string]> formats;
+    in property <bool> cropped;
+    in property <bool> crop-ready;
+    in property <image> crop-source;
+    in property <Bounds> crop-bounds;
+    in-out property <bool> cropping;
+    in-out property <bool> ask-close;
+    in property <string> version;
+    out property <bool> showing-about;
+    callback document(bool) -> string;
+    callback open-licenses() -> string;
+
+    private property <bool> compact: self.width < 950px;
+    private property <bool> short: root.height < 500px;
+    private property <length> margin: root.short ? 6px : root.compact ? 10px : 16px;
+    private property <length> side: root.compact ? 298px : 350px;
+    private property <bool> editable: self.loaded && !self.busy && !self.opening;
+    callback dispatch(Command);
+    callback edit(Setting, string);
+    callback seek(float);
+    callback result-ready();
+    callback apply-crop(Bounds);
+
+    title: caption;
+    icon: @image-url("../../assets/ashenmere.png");
+    background: #0e0e10;
+    preferred-width: 1190px;
+    preferred-height: 790px;
+    min-width: 620px;
+    min-height: 350px;
+    default-font-family: "Inter";
+    default-font-size: 13px;
+    forward-focus: surface;
+    init => { Palette.color-scheme = ColorScheme.dark; }
+
+    function view(index: int) {
+        root.dispatch(index == 0 ? Command.original : index == 1 ? Command.ascii : Command.compare);
+    }
+    function step-columns(delta: int) {
+        root.edit(Setting.columns, clamp(root.data.columns + delta, 20, 400));
+    }
+    function step-brightness(delta: int) {
+        root.edit(Setting.brightness, clamp(round(root.data.brightness * 100) + delta, -100, 100) / 100);
+    }
+    function leave-dialog() {
+        Draft.pending = false;
+        root.cropping = false;
+        root.ask-close = false;
+        surface.focus();
+    }
+
+    surface := FocusScope {
+        visible: !root.cropping && !root.ask-close && !root.showing-about;
+        focus-on-tab-navigation: false;
+        capture-key-pressed(event) => {
+            if event.text == Key.F1 && about.enabled && !event.repeat {
+                root.showing-about = true;
+                return accept;
+            }
+            if root.bench && root.editable && event.text == Key.F6 { root.step-columns(1); return accept; }
+            if root.bench && root.editable && event.text == Key.F7 { root.step-columns(-1); return accept; }
+            if (root.opening || root.busy) && event.text == Key.Escape {
+                root.dispatch(Command.cancel); return accept;
+            }
+            if !event.modifiers.control || root.busy || root.opening { return reject; }
+            if Draft.pending && (event.text == "k" || event.text == "o" || event.text == "O") {
+                surface.focus();
+                return accept;
+            }
+            if !event.repeat && (event.text == "o" || event.text == "O") {
+                root.dispatch(event.modifiers.shift ? Command.open-project : Command.open);
+                return accept;
+            }
+            if !root.editable { return reject; }
+            if Draft.pending && (event.text == "s" || event.text == "e" || (event.modifiers.shift && (event.text == "c" || event.text == "C"))) {
+                surface.focus();
+                return accept;
+            }
+            if event.text == "s" && root.valid && !event.repeat { root.dispatch(Command.save-project); }
+            else if event.text == "e" && root.valid && !event.repeat { root.dispatch(Command.save); }
+            else if event.text == "r" { root.dispatch(Command.reset); }
+            else if event.text == "1" { root.view(0); }
+            else if event.text == "2" { root.view(1); }
+            else if event.text == "3" { root.view(2); }
+            else if event.text == "p" { root.edit(Setting.format, "PNG"); }
+            else if event.text == "t" { root.edit(Setting.format, "TXT"); }
+            else if event.text == "k" && root.crop-ready { root.dispatch(Command.crop); }
+            else if event.modifiers.shift && (event.text == "c" || event.text == "C") && root.can-copy { root.dispatch(Command.copy); }
+            else if event.text == Key.Space && root.animated && !event.repeat { root.dispatch(Command.play); }
+            else if event.text == Key.Home && root.animated { root.dispatch(Command.restart); }
+            else if event.text == Key.UpArrow { root.step-columns(1); }
+            else if event.text == Key.DownArrow { root.step-columns(-1); }
+            else { return reject; }
+            accept
+        }
+        key-pressed(event) => {
+            if !event.modifiers.control || !root.editable { return reject; }
+            if event.text == Key.RightArrow { root.step-brightness(1); return accept; }
+            if event.text == Key.LeftArrow { root.step-brightness(-1); return accept; }
+            reject
+        }
+
+        VerticalLayout {
+            x: 0px; y: 0px;
+            width: root.width; height: root.height;
+            padding: root.margin; spacing: root.short ? 4px : 10px;
+            HorizontalLayout {
+                height: 38px; spacing: root.compact ? 7px : 11px;
+                Image { width: 34px; height: 34px; source: root.icon; accessible-role: none; }
+                if !root.compact: VerticalLayout {
+                    width: 139px;
+                    Label { text: "ASHENMERE"; accessible-label: "Ashenmere ASCII"; letter-spacing: 3px; font-size: 14px; font-weight: 600; }
+                    Text { text: "ASCII"; accessible-role: none; color: #b4aea5; vertical-alignment: center; letter-spacing: 2px; font-size: 10px; }
+                }
+                Choice {
+                    width: 108px; label: "Open media"; accessible-description: "Ctrl+O";
+                    enabled: !root.busy && !root.opening;
+                    selected: !root.loaded; primary: !root.loaded;
+                    activated => { root.dispatch(Command.open); }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    Label { text: root.filename; font-size: 14px; }
+                    Caption { text: root.info; }
+                }
+                Choice {
+                    width: 106px; label: "Open project"; accessible-description: "Ctrl+Shift+O";
+                    enabled: !root.busy && !root.opening;
+                    activated => { root.dispatch(Command.open-project); }
+                }
+                Choice {
+                    width: 102px; label: "Save project"; accessible-description: "Ctrl+S";
+                    enabled: root.editable && root.valid && !Draft.pending;
+                    activated => { root.dispatch(Command.save-project); }
+                }
+                about := Choice {
+                    width: 126px; label: "About / Licenses"; accessible-description: "F1";
+                    enabled: !root.busy && !root.opening;
+                    quiet: true;
+                    activated => { root.showing-about = true; }
+                }
+            }
+            Rule {}
+            HorizontalLayout {
+                spacing: 12px;
+                vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: root.short ? 4px : 8px;
+                    width: parent.width - root.side - 12px;
+                    HorizontalLayout {
+                        alignment: center; spacing: 4px; height: 34px;
+                        for title[i] in ["Original", "ASCII", "Compare"]: Choice {
+                            label: title;
+                            accessible-description: i == 0 ? "Ctrl+1" : i == 1 ? "Ctrl+2" : "Ctrl+3";
+                            width: i == 0 ? 88px : i == 1 ? 72px : 94px;
+                            quiet: true; checkable: true;
+                            enabled: root.editable; selected: root.mode == i;
+                            activated => { root.view(i); }
+                        }
+                    }
+                    Preview {
+                        vertical-stretch: 1;
+                        frame: root.preview;
+                        logo: root.icon;
+                        short: root.short;
+                        loaded: root.loaded;
+                        compare: root.mode == 2;
+                        opening: root.opening;
+                        hovering: root.hovering;
+                        zoom: root.data.zoom;
+                    }
+                    if root.animated: HorizontalLayout {
+                        spacing: 6px; height: 32px;
+                        Choice {
+                            width: 64px; label: "Restart"; accessible-description: "Ctrl+Home";
+                            enabled: root.editable; quiet: true;
+                            activated => { root.dispatch(Command.restart); }
+                        }
+                        Choice {
+                            width: 62px; label: root.playing ? "Pause" : "Play";
+                            accessible-description: "Ctrl+Space";
+                            enabled: root.editable && root.duration > 0;
+                            activated => { root.dispatch(Command.play); }
+                        }
+                        if root.has-audio: Choice {
+                            width: 70px;
+                            label: root.monitor && root.data.looping == "Repeat" ? "Mute" : "Unmute";
+                            accessible-description: "Preview audio only. Export has a separate audio setting.";
+                            enabled: root.editable && root.data.looping == "Repeat";
+                            quiet: true;
+                            activated => { root.dispatch(Command.monitor); }
+                        }
+                        seek := PositionSlider {
+                            accessible-label: "Playback position in seconds";
+                            enabled: root.editable && root.duration > 0;
+                            maximum: max(0.001, root.duration);
+                            step: 0.001;
+                            actual: root.position;
+                            changed(n) => { root.seek(n); }
+                        }
+                        if !root.compact: Caption {
+                            text: root.clock;
+                            horizontal-alignment: right;
+                            width: 149px;
+                        }
+                    }
+                    if root.animated && root.compact: Caption {
+                        text: root.clock + "   " + root.summary; wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 6px; height: 34px;
+                        Caption {
+                            text: root.animated && root.compact ? "" : root.summary;
+                            wrap: word-wrap; max-lines: 2; horizontal-stretch: 1;
+                        }
+                        Choice {
+                            width: 66px; label: "Crop"; accessible-description: "Ctrl+K";
+                            enabled: root.editable && root.crop-ready; quiet: true;
+                            activated => { root.dispatch(Command.crop); }
+                        }
+                        if root.cropped: Choice {
+                            width: 86px; label: "Clear crop";
+                            enabled: root.editable;
+                            activated => { root.dispatch(Command.clear-crop); }
+                        }
+                        MenuChoice {
+                            width: 88px; label: "Preview zoom";
+                            model: ["Fit", "100%", "200%"];
+                            enabled: root.editable; value: root.data.zoom;
+                            commit(v) => { root.edit(Setting.zoom, v); }
+                        }
+                    }
+                    if root.opening || root.busy: HorizontalLayout {
+                        height: 32px; spacing: 10px;
+                        Caption { text: root.opening ? "Opening…" : "Progress"; }
+                        Rectangle {
+                            height: 4px; background: #353437; border-radius: 2px;
+                            horizontal-stretch: 1;
+                            accessible-role: progress-indicator;
+                            accessible-label: "Job progress";
+                            accessible-value: round(root.progress * 100);
+                            accessible-value-minimum: 0;
+                            accessible-value-maximum: 100;
+                            Rectangle {
+                                x: 0px; width: clamp(root.progress, 0, 1) * parent.width;
+                                border-radius: 2px; background: #f1c697;
+                            }
+                        }
+                        Caption { text: round(root.progress * 100) + "%"; }
+                        Choice {
+                            width: 80px; label: "Cancel"; accessible-description: "Escape";
+                            activated => { root.dispatch(Command.cancel); }
+                        }
+                    }
+                }
+                SettingsPanel {
+                    compact: root.height < 595px;
+                    width: root.side;
+                    data: root.data;
+                    formats: root.formats;
+                    editable: root.editable;
+                    animated: root.animated;
+                    has-audio: root.has-audio;
+                    can-copy: root.can-copy && root.editable && !Draft.pending;
+                    can-export: root.valid && root.editable && !Draft.pending;
+                    edit(k, v) => { root.edit(k, v); }
+                    reset => { root.dispatch(Command.reset); }
+                    full-source => { root.dispatch(Command.full-source); }
+                    copy-text => { root.dispatch(Command.copy); }
+                    export-media => { root.dispatch(Command.save); }
+                }
+            }
+            Rule {}
+            HorizontalLayout {
+                spacing: 15px;
+                if !root.compact: Caption { text: "Natural Calibrated"; }
+                Label {
+                    text: Draft.pending ? "Enter to apply the edit  ·  Esc to undo" : root.status;
+                    accessible-live-region: polite;
+                    horizontal-alignment: right;
+                    horizontal-stretch: 1;
+                    wrap: word-wrap;
+                    max-lines: 2;
+                }
+            }
+        }
+    }
+
+    if root.showing-about: About {
+        width: root.width; height: root.height;
+        logo: root.icon;
+        version: root.version;
+        document(license) => { return root.document(license); }
+        open-licenses => { return root.open-licenses(); }
+        dismiss => { root.showing-about = false; about.focus(); }
+    }
+    if root.cropping: CropEditor {
+        source: root.crop-source;
+        initial: root.crop-bounds;
+        apply(r) => { root.leave-dialog(); root.apply-crop(r); }
+        cancel => { root.leave-dialog(); }
+    }
+    if root.ask-close: Rectangle {
+        background: #0e0e10;
+        init => { keep.focus(); }
+        FocusScope {
+            focus-on-tab-navigation: false;
+            capture-key-pressed(event) => {
+                if event.text == Key.Escape { root.leave-dialog(); return accept; }
+                reject
+            }
+            Rectangle {
+                width: 436px; height: 168px; background: #18181b;
+                border-width: 1px; border-color: #353437; border-radius: 10px;
+                VerticalLayout {
+                    padding: 18px; spacing: 12px;
+                    Label { text: "Cancel the current job and exit?"; font-weight: 600; font-size: 18px; }
+                    Caption { text: "The active job will stop. Unfinished output will be discarded."; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Choice { label: "Cancel job and exit"; activated => { root.dispatch(Command.exit); } }
+                        keep := Choice { label: "Keep working"; selected: true; activated => { root.leave-dialog(); } }
+                    }
+                }
+            }
+        }
+    }
+}

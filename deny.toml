@@ -1,0 +1,31 @@
+[graph]
+targets = ["x86_64-pc-windows-gnullvm"]
+
+[advisories]
+unmaintained = "workspace"
+yanked = "deny"
+
+[licenses]
+allow = [
+    "GPL-3.0-or-later", "MIT", "Apache-2.0",
+    "BSD-2-Clause", "BSD-3-Clause", "Zlib", "BSL-1.0", "Unicode-3.0",
+]
+exceptions = [
+    { crate = "i-slint-backend-selector@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-backend-winit@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-common@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-compiler@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-core@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-core-macros@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "i-slint-renderer-software@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "slint@1.19.1", allow = ["GPL-3.0-only"] },
+    { crate = "slint-macros@1.19.1", allow = ["GPL-3.0-only"] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

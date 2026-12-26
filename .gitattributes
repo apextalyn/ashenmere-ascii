@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+*.ico binary
+*.mp4 binary
+# The local SDK records the exact build recipes and upstream notice bytes.
+packaging/windows/environment.ps1 -text
+packaging/windows/prepare.ps1 -text
+packaging/windows/notices/** -text
+LICENSE -text
+tests/fixtures/** -text
