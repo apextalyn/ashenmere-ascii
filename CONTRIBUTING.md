@@ -26,7 +26,7 @@ development. No Python packages are needed for the standard build.
 
 ## Rebuild from the matching source ZIP
 
-Use `ashenmere-ascii_0.1.0_source.zip` beside the portable download.
+Use `ashenmere-ascii_0.1.1_source.zip` beside the portable download.
 Check the release asset digest before running its scripts. The automatic
 GitHub source archives do not include the local registry or native sources.
 

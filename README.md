@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="assets/version-badge.svg" alt="Version v0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="assets/version-badge.svg" alt="Version v0.1.1"></a>
   <a href="#download"><img src="assets/windows-badge.svg" alt="Windows x64"></a>
   <a href="LICENSE"><img src="assets/license-badge.svg" alt="Original code licensed under GPL-3.0-or-later"></a>
 </p>
@@ -33,7 +33,7 @@
 Use **Windows 10 or 11 x64** with Consolas Regular. The editor runs offline
 without an installer, administrator access or a separate runtime.
 
-1. Get [the portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.0/ashenmere-ascii_0.1.0_windows-x64.zip) from [GitHub Releases](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.0).
+1. Get [the portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip) from [GitHub Releases](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1).
 2. Extract the entire ZIP into a writable folder and run **Ashenmere ASCII.exe**.
 
 To update, extract the new version into a separate folder. Keep projects
@@ -58,7 +58,7 @@ NVENC encoding are optional and can be selected independently.
 
 [Keyboard shortcuts and command line](packaging/windows/quickstart.txt) ·
 [Build and test](CONTRIBUTING.md) ·
-[Matching source ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.0/ashenmere-ascii_0.1.0_source.zip)
+[Matching source ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip)
 
 ## License
 

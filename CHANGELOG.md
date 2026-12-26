@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0
+## v0.1.1
 
 Ashenmere ASCII is a portable ASCII art editor for Windows x64.
 
@@ -10,10 +10,10 @@ Ashenmere ASCII is a portable ASCII art editor for Windows x64.
 - Save settings and exact timing in JSON projects. Earlier projects still open.
 - Choose CPU or Direct3D 11 rendering independently of x264 or NVIDIA NVENC encoding. Software paths remain available if acceleration fails.
 
-Extract `ashenmere-ascii_0.1.0_windows-x64.zip` into a writable folder and
+Extract `ashenmere-ascii_0.1.1_windows-x64.zip` into a writable folder and
 run **Ashenmere ASCII.exe**. No setup or downloads are required. The Rust
 editor replaces the earlier Python runtime. If you have an older copy,
 extract this build alongside it and keep your projects and media together.
 
-Use `ashenmere-ascii_0.1.0_source.zip` for the matching sources and build
+Use `ashenmere-ascii_0.1.1_source.zip` for the matching sources and build
 instructions. Press **F1** to read the license and notices offline.
