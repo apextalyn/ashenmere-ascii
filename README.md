@@ -14,13 +14,13 @@
 </p>
 
 <p align="center">
-  <a href="assets/cover.webp"><img src="assets/cover.webp" width="100%" alt="Ashenmere compares an Apollo 8 photograph of Earth with its ASCII rendering. A separate export shows a sunset made of gold and orange characters."></a>
+  <a href="assets/cover.webp"><img src="assets/cover.webp" width="100%" alt="Ashenmere compares Bill Anders' Apollo 8 photograph of Earth with its ASCII rendering. A separate export shows a sunset made of gold and orange characters."></a>
   <br>
-  <em><a href="assets/screenshots/editor.png">Earth</a> (<a href="https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?frame=2383&amp;mission=AS08&amp;roll=14">NASA</a>) · ASCII sunset</em>
+  <em><a href="assets/screenshots/editor.png">Earthrise</a> (<a href="https://science.nasa.gov/resource/apollo-8s-iconic-earthrise/">NASA</a>) · ASCII sunset</em>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip">Download for Windows x64</a></strong><br>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip"><img src="assets/download.svg" width="244" alt="Download for Windows x64"></a><br>
   <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#start">Quick start</a> ·
   <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip">Matching source ZIP</a>
 </p>
@@ -38,6 +38,14 @@ The editor runs offline and requires **Consolas Regular**. Tested on
 - Copy a frame as text or [export](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#output) as TXT, PNG, GIF, APNG or MP4.
 - Trim [clips](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#clips-and-audio) and export MP4 with the original frame timing and optional audio.
 - Render and encode on the CPU or choose [hardware acceleration](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#rendering-and-encoding) for either step.
+
+<p align="center">
+  <a href="assets/gallery/sun.png"><img src="assets/gallery/sun.png" width="32%" alt="A solar prominence in orange ASCII characters"></a>
+  <a href="assets/gallery/saturn.png"><img src="assets/gallery/saturn.png" width="32%" alt="Saturn and its rings in gold ASCII characters"></a>
+  <a href="assets/gallery/whirlpool.png"><img src="assets/gallery/whirlpool.png" width="32%" alt="The blue spiral arms of the Whirlpool Galaxy in ASCII"></a>
+  <br>
+  <em><a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#gallery">Gallery settings and credits</a></em>
+</p>
 
 ## Links
 

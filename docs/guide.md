@@ -56,6 +56,18 @@ field edit or **Esc** to discard it.
 **Reset settings** restores Natural Calibrated rendering and the
 **Auto (sharp)** canvas.
 
+### Gallery
+
+The [gallery](../README.md#highlights) uses
+**Gradient** on a `#121116` background.
+
+- [Solar prominence](https://www.nasa.gov/image-article/pretty-prominence/) · NASA/SDO<br>
+  **Dense**, 64 columns, `#FF240C` to `#FFF88E`.
+- [Saturn](https://science.nasa.gov/image-detail/pia05380-saturn-with-rings-16x9/) · NASA/JPL/Space Science Institute<br>
+  **Detailed**, 72 columns, `#BB723D` to `#FEFAD7`.
+- [Whirlpool Galaxy](https://science.nasa.gov/image-detail/hubble_the_whirlpool_galaxy_and_companion_galaxy_m51_apr_2005/) · NASA, ESA, S. Beckwith (STScI), and the Hubble Heritage Team (STScI/AURA)<br>
+  **Detailed**, 80 columns, `#4140BA` to `#B8FCFF`.
+
 ## Output
 
 **Auto (sharp)** sizes the canvas for the crop and character grid.
