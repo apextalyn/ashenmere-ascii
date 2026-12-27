@@ -6,6 +6,8 @@ updates:
       interval: "monthly"
   - package-ecosystem: "cargo"
     directory: "/"
+    # Dependabot runs on Linux and reads the Windows pin as "rust-toolchain".
+    exclude-paths: ["rust-toolchain.toml", "rust-toolchain"]
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 1
