@@ -2,15 +2,17 @@
 
 Turn images, animations and video into ASCII art on Windows.
 [Project overview](https://github.com/apextalyn/ashenmere-ascii) ·
-[v0.1.1 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1)
+[v0.1.1 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1) ·
+[Bundled quick start](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.1/packaging/windows/quickstart.txt)
 
-[Start](#start) · [Appearance](#appearance) · [Output](#output) ·
+[Start](#start) · [Appearance](#appearance) · [Formats and output](#output) ·
 [Clips and audio](#clips-and-audio) · [Projects](#projects) ·
 [Shortcuts](#keyboard-shortcuts) · [Command line](#command-line)
 
 ## Start
 
-The portable editor requires Windows x64 and **Consolas Regular**.
+The portable editor requires Windows x64 and **Consolas Regular**. It runs
+offline without an installer, administrator access or a separate runtime.
 Version 0.1.1 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
 
 1. Download the [portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip).
@@ -20,15 +22,23 @@ Version 0.1.1 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
 3. Switch to **Compare**. The original appears on the left and the ASCII
    preview on the right. Use **Crop** to drag a selection or enter the four
    edges as percentages. Choose **Apply crop** or **Clear crop**.
-4. Adjust **Appearance**, then choose a format in **Output**. Press **Ctrl+E**
-   to export or select **Copy ASCII** to copy the current frame as text.
+4. In **Appearance**, adjust **Columns**, **Characters** and **Color**.
+   Choose a format in **Output**. For a [clip](#clips-and-audio), set
+   **Start (s)** and **Duration (s)**.
+5. Press **Ctrl+E** to export or choose **Copy ASCII** (**Ctrl+Shift+C**)
+   to copy the current frame as text. Press **Ctrl+S** to [save the project](#projects).
 
 The preview zoom changes only the view. PNG and TXT contain the ASCII
 result even when **Original** or **Compare** is selected.
 
+**To update**, close the editor and extract the new ZIP into a separate
+folder. If the old folder contains your work, move your
+[projects and media](#projects) together and save any exports you need. Use **Open project**
+to check that your JSON projects still open before removing the old folder.
+
 ## Appearance
 
-To try the grid in the [README screenshot](../assets/screenshots/editor.png),
+To try the grid in the [editor screenshot](../assets/screenshots/editor.png),
 choose **Detailed** and set **Columns** to 108. Press **Enter** to apply a
 field edit or **Esc** to discard it.
 
@@ -66,8 +76,9 @@ odd dimensions to even values.
 
 ### Rendering and encoding
 
-Leave both controls on **Auto** to let Ashenmere choose for each job.
-The status bar shows what ran. These choices last for the current session.
+For MP4, you can set **Renderer** and **Encoder** independently in **Output**.
+Leave both on **Auto** to let Ashenmere choose for each job. The status bar
+shows what ran. These choices last for the current session.
 
 - **Renderer** — **CPU** works without a dedicated GPU. **GPU** uses
   Direct3D 11 and falls back to the CPU if rendering fails.
@@ -95,7 +106,8 @@ returns to the beginning of the selection.
   and exports without audio.
 - **Unmute** affects playback only. To include audio in MP4, select
   **Keep source audio** when the video has an audio track and **Repeat**
-  is selected. Ashenmere can copy compatible AAC tracks.
+  is selected. Ashenmere copies compatible AAC tracks or encodes the audio
+  as AAC.
 
 ## Projects
 
@@ -103,10 +115,6 @@ returns to the beginning of the selection.
 stays in its original file. To move a project, save the JSON next to the
 media first and move both files together. Choose **Open project** to resume.
 Review the JSON for personal paths before sharing it.
-
-To update the editor, close it and extract the new ZIP into a separate
-folder. Before removing the old folder, check that your projects still open
-and move any media or exports you want to keep out of it.
 
 ## Keyboard shortcuts
 

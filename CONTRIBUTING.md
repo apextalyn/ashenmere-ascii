@@ -134,8 +134,10 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
   in the [guide](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md) and keep [the portable quick start](packaging/windows/quickstart.txt)
   usable offline.
 - Capture the actual editor. Leave out the desktop and personal paths.
-  Keep the original aspect ratio, use a lossless PNG with 16 px transparent
-  corners, and add descriptive alt text and a short caption. Credit source media.
+  Keep the [screenshot](assets/screenshots/editor.png) at its original aspect
+  ratio as a lossless PNG with 16 px transparent corners. Pair it with an
+  actual ASCII export on the [cover](assets/cover.webp). Add descriptive
+  alt text and a short caption. Credit source media.
 - Keep the logo, dark background and warm accent. For the [social preview](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/social-preview.jpg),
   pair the name with a real ASCII export in a 1280 × 640 JPEG under 1 MB.
   Upload it in GitHub settings and check the public link preview.
