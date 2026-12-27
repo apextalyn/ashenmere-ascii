@@ -3,6 +3,7 @@
 use ashenmere_ascii::{
     media::{AudioSource, Encoder, VideoError, VideoReader, VideoWriter},
     platform::write_output,
+    timing::{Plan, Time, Timeline, ticks},
 };
 use std::{
     fs,
@@ -56,6 +57,7 @@ fn irregular_output_accepts_stills_with_or_without_trimmed_audio() {
             let mut writer = VideoWriter::create(draft, (81, 45), 30000, sound, flag.clone())?;
             let frame = image::RgbImage::new(81, 45);
             assert!(writer.write(&frame, 1, 1).is_err());
+            assert!(writer.write(&frame, 0, i64::from(i32::MAX)).is_err());
             writer.write(&frame, 0, 1001)?;
             writer.write(&frame, 1001, 7000)?;
             writer.write(&frame, 8001, 3000)?;
@@ -71,6 +73,37 @@ fn irregular_output_accepts_stills_with_or_without_trimmed_audio() {
         drop(reader);
         fs::remove_file(path).unwrap();
     }
+}
+
+#[test]
+fn long_mp4_holds_survive_precise_trims() {
+    let path = output("long-holds");
+    let pts = [0, 3000, 3430].map(|ms| Time::new(ms, 1000));
+    let source = Timeline::new(pts.to_vec(), Time::new(5430, 1000)).unwrap();
+    // At nanosecond precision the first hold is INT_MAX ticks or longer.
+    for trim in [852_516_353, 123_456_789] {
+        let start = Time::new(trim, 1_000_000_000);
+        let plan = Plan::new(&source, start, source.end, None, false, "mp4").unwrap();
+        let scale = plan.timescale();
+        write_output(Path::new(MOVIE), &path, |draft| {
+            let mut writer = VideoWriter::create(draft, (80, 48), scale, None, Arc::default())?;
+            let image = image::RgbImage::new(80, 48);
+            for frame in &plan.frames {
+                let pts = ticks(frame.start, scale);
+                writer.write(&image, pts, ticks(frame.end, scale) - pts)?;
+            }
+            writer.finish().map_err(Into::into)
+        })
+        .unwrap();
+        let reader = VideoReader::open(&path, Arc::default()).unwrap();
+        assert_eq!(reader.pts.len(), 3);
+        assert_eq!(reader.time_base, (1, i64::from(scale)));
+        assert_eq!(reader.pts[1], ticks(source.pts[1] - start, scale));
+        assert_eq!(reader.pts[2], ticks(source.pts[2] - start, scale));
+        let duration = Time::new(reader.end, reader.time_base.1);
+        assert!(ticks(duration, 1_000_000_000).abs_diff(5_430_000_000 - trim) <= 1);
+    }
+    fs::remove_file(path).unwrap();
 }
 
 #[test]

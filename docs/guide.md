@@ -50,7 +50,7 @@ field edit or **Esc** to discard it.
 | **Color** | Keep **Original**, choose a tint or select **Gradient** and set the low and high colors. **Color lift** brightens darker glyphs in **Original** mode. |
 | **Brightness** · **Contrast** · **Gamma** | Adjust the tone and the balance of sparse and dense characters. |
 | **Saturation** · **Sharpness** · **Invert image** | Adjust color intensity, bring out edges or reverse the tones. |
-| **Background** · **Transparent background** | Pick a background color or preserve transparency in PNG and APNG. |
+| **Background** · **Transparent background** | Pick a color or make the area behind the ASCII characters transparent in PNG and APNG. |
 | **Framing** | **Contain** keeps the entire crop visible. **Cover** fills the canvas and can trim the edges. |
 
 **Reset settings** restores Natural Calibrated rendering and the
@@ -121,6 +121,10 @@ returns to the beginning of the selection.
   is selected. Ashenmere copies compatible AAC tracks or encodes the audio
   as AAC.
 
+In v0.1.1, a long frame combined with a high-precision trim can cause MP4
+export to fail or shorten the clip. Set **FPS** to a fixed rate such as
+`30`. Export to a new file and check its duration.
+
 ## Projects
 
 **Save project** stores settings, timing and file paths in JSON. The media
@@ -162,7 +166,8 @@ $app = '.\Ashenmere ASCII.exe'
 - `--render` writes one frame as PNG or TXT. For a clip it uses the start
   of the selection.
 - `--export` accepts media or a JSON project. The output extension selects
-  the format. Use `.apng` for animation and `--render` for a single PNG.
+  the format. For an APNG input or a project set to APNG, `.png` also writes
+  an animation. Use `--render` for a single PNG.
 - `--video` writes MP4. The optional width and height go after the filename.
 - `--ffmpeg` prints the bundled FFmpeg version and build configuration.
 

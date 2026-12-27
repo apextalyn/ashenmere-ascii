@@ -8,6 +8,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 pub type Time = Ratio<i64>;
 const ZERO: Time = Time::new_raw(0, 1);
 const NANO: u32 = 1_000_000_000;
+// FFmpeg's MOV muxer rewrites a DTS gap of INT_MAX ticks to one tick.
+pub(crate) const MAX_MP4_TICKS: i64 = i32::MAX as i64 - 1;
 pub const MAX_FRAMES: usize = 432_000;
 
 pub fn ticks(time: Time, scale: u32) -> i64 {
@@ -280,16 +282,25 @@ impl Plan {
         for f in &self.frames {
             let d = *f.end.denom();
             if scale % d != 0 {
-                let Some(next) = Time::new(scale, d).numer().checked_mul(d) else {
-                    return NANO;
-                };
-                if next > NANO as i64 {
-                    return NANO;
+                scale = Time::new(scale, d).numer().saturating_mul(d);
+                if scale >= i64::from(NANO) {
+                    scale = i64::from(NANO);
+                    break;
                 }
-                scale = next;
             }
         }
-        scale as u32
+        let scale = scale as u32;
+        let longest = self
+            .frames
+            .iter()
+            .map(|f| ticks(f.end, scale) - ticks(f.start, scale))
+            .max()
+            .unwrap_or(0);
+        if longest <= MAX_MP4_TICKS {
+            return scale;
+        }
+        // Rounding both endpoints can understate the longest hold by up to one tick.
+        (MAX_MP4_TICKS * i64::from(scale) / (longest + 1)) as u32
     }
 }
 
@@ -454,6 +465,18 @@ mod tests {
         assert_eq!(plan.frames.len(), 2398);
         assert!(ticks(plan.duration(), NANO).abs_diff(expected) <= 1);
         assert!(plan.frames.windows(2).all(|p| p[0].end == p[1].start));
+    }
+
+    #[test]
+    fn mp4_keeps_the_exact_clock_at_the_largest_safe_hold() {
+        let source = Timeline::from_ticks(
+            &[0, 500_000, 500_001],
+            500_001 + MAX_MP4_TICKS,
+            Time::new(1, 1_000_000),
+        )
+        .unwrap();
+        let plan = Plan::new(&source, ZERO, source.end, None, false, "mp4").unwrap();
+        assert_eq!(plan.timescale(), 1_000_000);
     }
 
     #[test]

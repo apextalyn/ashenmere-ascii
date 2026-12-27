@@ -24,3 +24,9 @@ extract this build alongside it and keep your projects and media together.
 
 Use [`ashenmere-ascii_0.1.1_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip) for the matching sources and build
 instructions. Press **F1** to read the license and notices offline.
+
+### Known limitation
+
+With **Source** timing, a long frame and a high-precision trim can shorten
+an MP4 even when export reports success. Use a [fixed frame rate](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#clips-and-audio)
+such as 30 FPS and check the new file before replacing an earlier export.

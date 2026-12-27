@@ -6,7 +6,7 @@
 mod audio;
 pub use audio::Monitor;
 
-use crate::platform;
+use crate::{platform, timing::MAX_MP4_TICKS};
 use image::{RgbImage, imageops};
 use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::fs::File;
@@ -697,7 +697,10 @@ impl VideoWriter {
         if image.dimensions() != self.size {
             return Err("Rendered frame does not match the MP4 canvas".into());
         }
-        if pts != self.end || duration <= 0 || duration > i64::from(i32::MAX) {
+        if duration > MAX_MP4_TICKS {
+            return Err("The frame is too long for the MP4 timescale.".into());
+        }
+        if pts != self.end || duration <= 0 {
             return Err("MP4 requires contiguous, positive frame intervals".into());
         }
         let end = pts.checked_add(duration).ok_or("MP4 duration overflow")?;
