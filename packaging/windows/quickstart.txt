@@ -1,8 +1,8 @@
-Ashenmere ASCII 0.1.1 | Windows x64
+Ashenmere ASCII 0.1.2 | Windows x64
 
 Extract the entire ZIP into a writable folder and run Ashenmere ASCII.exe.
-Use Windows 10 or 11 x64 with Consolas Regular. The application works
-offline without setup. This build was tested on Windows 11.
+The editor requires Windows x64 with Consolas Regular and runs offline
+without setup. Tested on Windows 11 x64. Windows 10 x64 is unverified.
 
 1. Choose Open media (Ctrl+O) or drop an image, animation or video.
    For a video, allow time to build its frame index.
@@ -70,5 +70,5 @@ Copyright 2026 apextalyn. The combined application is free software
 under GNU GPL version 3, without warranty. You may redistribute it
 under the terms in LICENSE. Choose About / Licenses (F1) to read the
 GPL and NOTICE.md offline or open the third-party licenses folder.
-Get ashenmere-ascii_0.1.1_source.zip alongside this portable archive
+Get ashenmere-ascii_0.1.2_source.zip alongside this portable archive
 for matching sources and build instructions.

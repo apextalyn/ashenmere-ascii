@@ -44,8 +44,8 @@ needs no separate pip install.
 
 ### Rebuild from the matching source ZIP
 
-Download [`ashenmere-ascii_0.1.1_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip).
-Check its SHA-256 against the [release](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1)
+Download [`ashenmere-ascii_0.1.2_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_source.zip).
+Check its SHA-256 against the [release](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2)
 before running any scripts. GitHub's automatic source archives omit the
 local Cargo registry and native sources.
 

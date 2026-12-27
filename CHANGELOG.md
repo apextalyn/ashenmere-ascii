@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.1.2](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2)
+
+### What's changed
+
+- MP4 exports with **FPS** set to **Source** now preserve long frames after precise trims. In v0.1.1, the export could fail or produce a shorter clip even when it reported success.
+- The [editor guide](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.2/docs/guide.md) covers trimming, audio, hardware acceleration and the settings behind the new ASCII gallery.
+
+### Install and update
+
+Extract [`ashenmere-ascii_0.1.2_windows-x64.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_windows-x64.zip) into a separate writable folder and
+run **Ashenmere ASCII.exe**. Keep your JSON projects and media together.
+If an earlier MP4 came out too short, reopen the original project and
+export it again with **Source** timing.
+
+Requires Windows x64 with Consolas Regular. Tested on Windows 11 x64.
+Windows 10 x64 is unverified.
+
+Use [`ashenmere-ascii_0.1.2_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_source.zip) for the matching sources and build
+instructions. Press **F1** for licenses and notices offline.
+Codec patent clearance for distribution remains unresolved.
+
 ## [v0.1.1](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1) · 2026-12-27
 
 ### What's changed

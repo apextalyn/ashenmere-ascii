@@ -40,10 +40,10 @@ def index_record(index, pkg):
 
 def sources():
     for path in ('AGENTS.md', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'rust-toolchain.toml',
-                 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'README.md', 'CONTRIBUTING.md',
+                 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md',
                  '.gitattributes', '.gitignore', 'deny.toml', 'PATENTS'):
         yield path, ROOT / path
-    for folder in ('src', 'tests', 'native', 'packaging', 'tools', 'assets', '.github'):
+    for folder in ('src', 'tests', 'native', 'packaging', 'tools', 'assets', 'docs', '.github'):
         for file in sorted((ROOT / folder).rglob('*')):
             if not file.is_file() or '__pycache__' in file.parts:
                 continue

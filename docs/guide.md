@@ -2,8 +2,8 @@
 
 Turn images, animations and video into ASCII art on Windows.
 [Project overview](https://github.com/apextalyn/ashenmere-ascii) ·
-[v0.1.1 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1) ·
-[Bundled quick start](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.1/packaging/windows/quickstart.txt)
+[v0.1.2 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2) ·
+[Bundled quick start](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.2/packaging/windows/quickstart.txt)
 
 [Start](#start) · [Appearance](#appearance) · [Formats and output](#output) ·
 [Clips and audio](#clips-and-audio) · [Projects](#projects) ·
@@ -13,9 +13,9 @@ Turn images, animations and video into ASCII art on Windows.
 
 The portable editor requires Windows x64 and **Consolas Regular**. It runs
 offline without an installer, administrator access or a separate runtime.
-Version 0.1.1 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
+Version 0.1.2 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
 
-1. Download the [portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip).
+1. Download the [portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_windows-x64.zip).
    Extract the entire archive into a writable folder and run **Ashenmere ASCII.exe**.
 2. Select **Open media** or drop a local file into the editor. Large videos
    can take a moment to open while Ashenmere indexes their frames.
@@ -121,9 +121,9 @@ returns to the beginning of the selection.
   is selected. Ashenmere copies compatible AAC tracks or encodes the audio
   as AAC.
 
-In v0.1.1, a long frame combined with a high-precision trim can cause MP4
-export to fail or shorten the clip. Set **FPS** to a fixed rate such as
-`30`. Export to a new file and check its duration.
+If an earlier MP4 came out too short after a precise trim, reopen the
+original project and export it again with **FPS** set to `Source`.
+Check the new clip before replacing the old file.
 
 ## Projects
 

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1"><img src="assets/release-badge.svg" alt="Release v0.1.1"></a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2"><img src="assets/release-badge.svg" alt="Release v0.1.2"></a>
   <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#start"><img src="assets/windows-badge.svg" alt="Windows x64"></a>
   <a href="LICENSE"><img src="assets/license-badge.svg" alt="Original code licensed under GPL-3.0-or-later"></a>
 </p>
@@ -20,9 +20,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip"><img src="assets/download.svg" width="244" alt="Download for Windows x64"></a><br>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_windows-x64.zip"><img src="assets/download.svg" width="244" alt="Download for Windows x64"></a><br>
   <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#start">Quick start</a> ·
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip">Matching source ZIP</a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_source.zip">Matching source ZIP</a>
 </p>
 
 Extract the entire ZIP into a writable folder and run **Ashenmere ASCII.exe**.

@@ -6,7 +6,7 @@ The Rust edition adapts the interface and documentation of [Ashenmere ASCII](htt
 
 ## Windows distribution
 
-Keep the portable ZIP and the matching source ZIP available together. For 0.1.1, use `ashenmere-ascii_0.1.1_source.zip` from the same release as the executable. It contains the project, a local Cargo registry, native source archives and the build instructions in CONTRIBUTING.md. The automatic GitHub source snapshots lack the bundled dependencies.
+Keep the portable ZIP and the matching source ZIP available together. For 0.1.2, use `ashenmere-ascii_0.1.2_source.zip` from the same release as the executable. It contains the project, a local Cargo registry, native source archives and the build instructions in CONTRIBUTING.md. The automatic GitHub source snapshots lack the bundled dependencies.
 
 - The portable archive includes LICENSE, this notice and a licenses folder. Its crates.json lists the Windows release dependency graph, including build tools and macros, locked checksums and the license choices for this build. The Slint libraries and macros use GPLv3. No commercial or royalty-free Slint license is used.
 - The IIR blur in resvg is based on Pascal Getreuer's gaussianiir2d.c (2011), used under the Simplified BSD License. See licenses/crates/resvg-0.49.0/Getreuer-BSD.txt for the license and the header from the 2013 revision.
