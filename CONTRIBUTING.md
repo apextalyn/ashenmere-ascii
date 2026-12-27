@@ -138,7 +138,9 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
   ratio as a lossless PNG with 16 px transparent corners. Pair it with an
   actual ASCII export on the [cover](assets/cover.webp). Add descriptive
   alt text and a short caption. Credit source media.
-- Keep the logo, dark background and warm accent. For the [social preview](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/social-preview.jpg),
+- Use [the logo source](assets/logo.svg) for the README, the 256 px editor
+  icon (`assets/ashenmere.png`) and all sizes in `assets/ashenmere.ico`.
+  Keep the dark background and warm accent. For the [social preview](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/social-preview.jpg),
   pair the name with a real ASCII export in a 1280 × 640 JPEG under 1 MB.
   Upload it in GitHub settings and check the public link preview.
 

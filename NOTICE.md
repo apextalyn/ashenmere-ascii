@@ -2,7 +2,7 @@
 
 Copyright © 2026 [apextalyn](https://github.com/apextalyn). The original Ashenmere code is free software under GNU GPL version 3 or any later version. The combined Windows executable is distributed under GPL version 3 because the Slint components use the GPL-3.0-only option. You may copy, modify and redistribute the work under the applicable license. There is no warranty, including for merchantability or fitness for a particular purpose. See LICENSE.
 
-The Rust edition adapts the interface and documentation of [Ashenmere ASCII](https://github.com/apextalyn/ashenmere-ascii). The original artwork, screenshots and documentation by apextalyn retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The icon and logo are unchanged. The source archive includes the adapted documents and artwork. The README screenshot shows a cropped view of NASA's Apollo 8 photograph AS08-14-2383 alongside an ASCII rendering.
+The Rust edition adapts the interface and documentation of [Ashenmere ASCII](https://github.com/apextalyn/ashenmere-ascii). The original artwork, screenshots and documentation by apextalyn retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The source archive includes the adapted documents and artwork. The README screenshot shows a cropped view of NASA's Apollo 8 photograph AS08-14-2383 alongside an ASCII rendering.
 
 ## Windows distribution
 

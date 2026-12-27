@@ -1,0 +1,43 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="name description">
+  <title id="name">Ashenmere ASCII</title>
+  <desc id="description">A rising sun behind two ridges. Its right half is rendered with ASCII hash and plus signs.</desc>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0.72" y2="1">
+      <stop offset="0" stop-color="#F1C697"/>
+      <stop offset="0.5" stop-color="#BD906A"/>
+      <stop offset="1" stop-color="#805D45"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0.82" y1="0" x2="0.33" y2="1">
+      <stop offset="0" stop-color="#39302E"/>
+      <stop offset="0.5" stop-color="#242226"/>
+      <stop offset="1" stop-color="#17181D"/>
+    </linearGradient>
+    <path id="hash" d="M-7-17L-12 17M12-17L7 17M-14-8H17M-17 8H14" stroke="#FFE6C7" stroke-linecap="square" stroke-width="8.4" fill="none"/>
+    <path id="plus" d="M-14 0H14M0-14V14" stroke="#F1C697" stroke-linecap="square" stroke-width="9.4" fill="none"/>
+  </defs>
+  <g id="tile">
+    <rect width="512" height="512" rx="100" fill="url(#rim)"/>
+    <rect x="7" y="7" width="498" height="498" rx="93" fill="url(#field)"/>
+  </g>
+  <g id="symbol" stroke-linecap="round" stroke-linejoin="round">
+    <g id="sun">
+      <path d="M131.06 273.2A142 142 0 0 1 258 87.23V246.48L205.43 173.62Z" fill="#F1C697"/>
+    </g>
+    <g id="peaks">
+      <path d="M292.94 347.88L346 274 425 384H319" stroke="#F1C697" stroke-width="20" fill="none"/>
+      <path d="M87 384L205 226 319 384Z" stroke="#FFE6C7" stroke-width="20" fill="none"/>
+    </g>
+    <g id="ascii">
+      <title>ASCII sun — hash marks at the center, plus signs at the edge</title>
+      <use aria-label="#" xlink:href="#hash" transform="translate(294 116)"/>
+      <use aria-label="+" xlink:href="#plus" transform="translate(342 116)"/>
+      <use aria-label="#" xlink:href="#hash" transform="translate(294 167)"/>
+      <use aria-label="#" xlink:href="#hash" transform="translate(342 167)"/>
+      <use aria-label="+" xlink:href="#plus" transform="translate(390 167)"/>
+      <use aria-label="#" xlink:href="#hash" transform="translate(294 218)"/>
+      <use aria-label="#" xlink:href="#hash" transform="translate(342 218)"/>
+      <use aria-label="+" xlink:href="#plus" transform="translate(390 218)"/>
+      <use aria-label="+" xlink:href="#plus" transform="translate(294 269)"/>
+    </g>
+  </g>
+</svg>
