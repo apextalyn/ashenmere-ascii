@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none" role="img" aria-label="Ashenmere ASCII">
+  <style>
+    #hash { stroke: #814321 }
+    #dots { stroke: #afa59d }
+    @media (prefers-color-scheme: dark) {
+      #hash { stroke: #f1c697 }
+      #dots { stroke: #68635e }
+    }
+  </style>
+  <defs>
+    <path id="hash" stroke-width="1.55" d="M-.8-4.1l-1.5 8.2M2.3-4.1L.8 4.1M-3.1-1.45h6.7M-3.6 1.45h6.7"/>
+    <path id="dots" stroke-linecap="round" stroke-width="2.2" stroke-dasharray="0 9.5"
+          d="M12 15H41 M59.5 15H89
+             M12 25H32 M50 25h1 M69 25H89
+             M12 35H32 M50 35h1 M69 35H89
+             M12 45H22 M40.5 45H60 M78.5 45H89
+             M12 55H22 M78.5 55H89
+             M12 65h1 M31 65H70 M88 65h1
+             M12 75h1 M31 75H70 M88 75h1
+             M21.5 85H79"/>
+  </defs>
+  <use href="#dots" y="-1.7"/>
+  <use href="#dots" y="1.7"/>
+  <use href="#hash" x="50" y="15"/>
+  <use href="#hash" x="40.5" y="25"/>
+  <use href="#hash" x="59.5" y="25"/>
+  <use href="#hash" x="40.5" y="35"/>
+  <use href="#hash" x="59.5" y="35"/>
+  <use href="#hash" x="31" y="45"/>
+  <use href="#hash" x="69" y="45"/>
+  <use href="#hash" x="31" y="55"/>
+  <use href="#hash" x="40.5" y="55"/>
+  <use href="#hash" x="50" y="55"/>
+  <use href="#hash" x="59.5" y="55"/>
+  <use href="#hash" x="69" y="55"/>
+  <use href="#hash" x="21.5" y="65"/>
+  <use href="#hash" x="78.5" y="65"/>
+  <use href="#hash" x="21.5" y="75"/>
+  <use href="#hash" x="78.5" y="75"/>
+  <use href="#hash" x="12" y="85"/>
+  <use href="#hash" x="88" y="85"/>
+</svg>

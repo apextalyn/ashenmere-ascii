@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/ashenmere.png" width="100" alt="Ashenmere ASCII logo">
+  <img src="assets/readme-logo.svg" width="100" alt="Ashenmere ASCII logo">
 </p>
 
 <h1 align="center">Ashenmere ASCII</h1>
