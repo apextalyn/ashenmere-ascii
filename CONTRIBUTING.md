@@ -147,7 +147,7 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 1. Use [Cargo.toml](Cargo.toml) for the version, the `v`-prefixed tag and
    both ZIP names. Update the [release badge](assets/release-badge.svg),
    download links, guide and quick start together.
-2. Record user-visible changes, upgrade steps and known limitations in the [changelog](CHANGELOG.md). Keep each paragraph on one line. For GitHub Releases, omit the version heading and promote H3 headings to H2. Keep the wording unchanged. Check links, badges and screenshots in GitHub's light and dark themes.
+2. Record user-visible changes, known limitations and installation or upgrade steps in the [changelog](CHANGELOG.md), in that order. Omit empty sections. Keep each paragraph or list item on one line. For GitHub Releases, omit the version heading and promote H3 headings to H2. Keep the wording unchanged. Check links, badges and screenshots in GitHub's light and dark themes.
 3. Attach the tested portable ZIP and matching source ZIP to the draft.
    Verify the target commit and both SHA-256 digests before publishing.
    GitHub locks the tag and assets on publication.
