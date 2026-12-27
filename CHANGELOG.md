@@ -14,7 +14,8 @@ Ashenmere ASCII is a portable ASCII art editor for Windows x64.
 
 ### Install and update
 
-Requires Windows 10 or 11 x64 with Consolas Regular.
+Requires Windows x64 with Consolas Regular. Tested on Windows 11 x64.
+Windows 10 x64 is unverified.
 
 Extract [`ashenmere-ascii_0.1.1_windows-x64.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip) into a writable folder and
 run **Ashenmere ASCII.exe**. No setup or downloads are required. The Rust

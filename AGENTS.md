@@ -1,7 +1,7 @@
 # Ashenmere ASCII
 
 One Cargo package builds a portable Windows x64 ASCII art editor. Start with
-[the user guide](README.md) and [the code map](CONTRIBUTING.md#code-map).
+[the project overview](README.md) and [the code map](CONTRIBUTING.md#code-map).
 
 - Use English for the UI, code and documentation. Cargo.toml owns the version. Keep the original code under GPL-3.0-or-later and the combined EXE under GPLv3.
 - Use the pinned Windows toolchain. With a prepared checkout, run `pwsh -NoProfile -File packaging/windows/build.ps1`. See [Contributing](CONTRIBUTING.md) for setup and focused checks.

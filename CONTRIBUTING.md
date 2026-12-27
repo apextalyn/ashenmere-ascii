@@ -1,12 +1,13 @@
 # Contributing
 
 [Report a problem](#report-a-problem) · [Build and test](#build-and-test) ·
-[Focused checks](#focused-checks) · [Code map](#code-map) · [Release](#prepare-a-release)
+[Focused checks](#focused-checks) · [Code map](#code-map) ·
+[Style](#editorial-style) · [Release](#prepare-a-release)
 
 ## Report a problem
 
 [Open an issue](https://github.com/apextalyn/ashenmere-ascii/issues) for bugs and feature requests.
-[Report vulnerabilities privately](https://github.com/apextalyn/ashenmere-ascii/security/advisories/new).
+[Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md).
 
 For a bug, include the Ashenmere ASCII version from **About / Licenses**
 (**F1**), your Windows version, steps to reproduce it and the result you
@@ -122,17 +123,34 @@ foreach ($name in 'imports','video','animation') {
 - `src/media.rs` wraps the FFmpeg adapter in `native/media.c`. `src/platform.rs` handles Windows integration and file replacement.
 - `packaging/windows/` owns tool versions, native configuration, notices and packaging. `tools/` contains the resource guard and product checks.
 
+## Editorial style
+
+Keep pull requests focused. Describe the user-visible change and the checks
+you ran. Distinguish tested Windows versions and hardware from unverified targets.
+
+- Write in American English. Use one page title, sentence case for headings
+  and **bold** for exact control names. Test examples in PowerShell.
+- Keep the [README](README.md) short. Put settings, shortcuts and commands
+  in the [guide](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md) and keep [the portable quick start](packaging/windows/quickstart.txt)
+  usable offline.
+- Capture the actual editor. Leave out the desktop and personal paths.
+  Keep the original aspect ratio, use a lossless PNG with 16 px transparent
+  corners, and add descriptive alt text and a short caption. Credit source media.
+- Keep the logo, dark background and warm accent. For the [social preview](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/social-preview.jpg),
+  pair the name with a real ASCII export in a 1280 × 640 JPEG under 1 MB.
+  Upload it in GitHub settings and check the public link preview.
+
 ## Prepare a release
 
-Keep changes focused. In a pull request, describe the user-visible effect
-and the checks you ran. List any untested hardware. Update [the changelog](CHANGELOG.md)
-for changes that affect users.
-
-Use the version in [Cargo.toml](Cargo.toml) for the `v`-prefixed tag and
-both ZIP names. Use the changelog entry for the release notes. Attach the
-tested portable ZIP and its matching source ZIP to the draft. Check the
-target commit and both SHA-256 digests before publishing. GitHub locks the
-tag and assets on publication.
+1. Use [Cargo.toml](Cargo.toml) for the version, the `v`-prefixed tag and
+   both ZIP names. Update the [release badge](assets/release-badge.svg),
+   download links, guide and quick start together.
+2. Record user-visible changes and upgrade steps in the [changelog](CHANGELOG.md).
+   Reuse that entry for the release notes. Check links, badges and screenshots
+   in GitHub's light and dark themes.
+3. Attach the tested portable ZIP and matching source ZIP to the draft.
+   Verify the target commit and both SHA-256 digests before publishing.
+   GitHub locks the tag and assets on publication.
 
 Publication requires the maintainer's approval. Codec patent clearance
 remains unresolved. See the [distribution notices](NOTICE.md#windows-distribution).

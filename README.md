@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1"><img src="assets/version-badge.svg" alt="Release v0.1.1"></a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1"><img src="assets/release-badge.svg" alt="Release v0.1.1"></a>
   <a href="#download"><img src="assets/windows-badge.svg" alt="Windows x64"></a>
   <a href="LICENSE"><img src="assets/license-badge.svg" alt="Original code licensed under GPL-3.0-or-later"></a>
 </p>
@@ -18,7 +18,7 @@
   <a href="#download">Download</a> ·
   <a href="#use">Quick start</a> ·
   <a href="#formats">Formats</a> ·
-  <a href="packaging/windows/quickstart.txt">Guide</a> ·
+  <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md">Guide</a> ·
   <a href="#development">Development</a>
 </p>
 
@@ -34,8 +34,9 @@ or export a clip with its original timing.
 
 ## Download
 
-Requires **Windows 10 or 11 x64** with Consolas Regular. The portable editor
-runs offline without an installer, administrator access or a separate runtime.
+Requires Windows x64 with **Consolas Regular**. Version 0.1.1 was tested on
+**Windows 11 x64**. Windows 10 x64 is unverified. The portable editor runs
+offline without an installer, administrator access or a separate runtime.
 
 - **First run** — Download the [v0.1.1 portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_windows-x64.zip),
   extract the entire archive into a writable folder and run **Ashenmere ASCII.exe**.
@@ -43,7 +44,7 @@ runs offline without an installer, administrator access or a separate runtime.
   existing JSON projects with **Open project**.
 
 [Release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1) ·
-[Guide bundled with v0.1.1](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.1/packaging/windows/quickstart.txt) ·
+[Quick start bundled with v0.1.1](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.1/packaging/windows/quickstart.txt) ·
 [Changelog](CHANGELOG.md)
 
 ## Use
@@ -77,6 +78,10 @@ The CPU can handle both rendering and encoding. For MP4, you can choose
 **GPU** for Direct3D 11 rendering and **x264** for software encoding.
 **NVENC** requires a compatible NVIDIA GPU.
 
+[Clips and audio](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#clips-and-audio) ·
+[Keyboard shortcuts](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#keyboard-shortcuts) ·
+[Command line](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#command-line)
+
 ## Development
 
 [Contributing](CONTRIBUTING.md) · [Build and test](CONTRIBUTING.md#build-and-test) ·
@@ -87,7 +92,7 @@ and the [rebuild instructions](CONTRIBUTING.md#rebuild-from-the-matching-source-
 GitHub's automatic source archives omit the bundled dependencies.
 
 [Report a bug](https://github.com/apextalyn/ashenmere-ascii/issues) ·
-[Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/security/policy)
+[Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md)
 
 ## License
 
