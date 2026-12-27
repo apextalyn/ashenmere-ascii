@@ -1,42 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none" role="img" aria-label="Ashenmere ASCII">
-  <style>
-    #hash { stroke: #814321 }
-    #dots { stroke: #afa59d }
-    @media (prefers-color-scheme: dark) {
-      #hash { stroke: #f1c697 }
-      #dots { stroke: #68635e }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 1254 1254" role="img" aria-labelledby="name">
+  <title id="name">Ashenmere ASCII — Graphite Slide</title>
   <defs>
-    <path id="hash" stroke-width="1.55" d="M-.8-4.1l-1.5 8.2M2.3-4.1L.8 4.1M-3.1-1.45h6.7M-3.6 1.45h6.7"/>
-    <path id="dots" stroke-linecap="round" stroke-width="2.2" stroke-dasharray="0 9.5"
-          d="M12 15H41 M59.5 15H89
-             M12 25H32 M50 25h1 M69 25H89
-             M12 35H32 M50 35h1 M69 35H89
-             M12 45H22 M40.5 45H60 M78.5 45H89
-             M12 55H22 M78.5 55H89
-             M12 65h1 M31 65H70 M88 65h1
-             M12 75h1 M31 75H70 M88 75h1
-             M21.5 85H79"/>
+    <linearGradient id="edge" x1="0" y1="0" x2=".21" y2="1">
+      <stop stop-color="#87888c"/><stop offset=".45" stop-color="#383a40"/><stop offset="1" stop-color="#121319"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1=".2" y1="0" x2=".65" y2="1">
+      <stop stop-color="#e0dacf"/><stop offset=".18" stop-color="#aaa6a2"/>
+      <stop offset=".62" stop-color="#939397"/><stop offset="1" stop-color="#b3ada5"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1=".2" y1="0" x2=".77" y2=".97">
+      <stop stop-color="#4c4c53"/><stop offset=".48" stop-color="#38383e"/><stop offset="1" stop-color="#2c2d33"/>
+    </linearGradient>
+    <linearGradient id="corner" x1=".78" y1=".15" x2=".1" y2=".85">
+      <stop stop-color="#fff0d9"/><stop offset=".5" stop-color="#F1C697"/><stop offset="1" stop-color="#ae8056"/>
+    </linearGradient>
+    <linearGradient id="recess" x1=".43" y1="0" x2=".51" y2="1">
+      <stop stop-color="#15161b"/><stop offset=".43" stop-color="#4d4d53"/><stop offset="1" stop-color="#a09a90"/>
+    </linearGradient>
   </defs>
-  <use href="#dots" y="-1.7"/>
-  <use href="#dots" y="1.7"/>
-  <use href="#hash" x="50" y="15"/>
-  <use href="#hash" x="40.5" y="25"/>
-  <use href="#hash" x="59.5" y="25"/>
-  <use href="#hash" x="40.5" y="35"/>
-  <use href="#hash" x="59.5" y="35"/>
-  <use href="#hash" x="31" y="45"/>
-  <use href="#hash" x="69" y="45"/>
-  <use href="#hash" x="31" y="55"/>
-  <use href="#hash" x="40.5" y="55"/>
-  <use href="#hash" x="50" y="55"/>
-  <use href="#hash" x="59.5" y="55"/>
-  <use href="#hash" x="69" y="55"/>
-  <use href="#hash" x="21.5" y="65"/>
-  <use href="#hash" x="78.5" y="65"/>
-  <use href="#hash" x="21.5" y="75"/>
-  <use href="#hash" x="78.5" y="75"/>
-  <use href="#hash" x="12" y="85"/>
-  <use href="#hash" x="88" y="85"/>
+  <g transform="matrix(.984 0 0 .984 32 12)" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#edge)" stroke="#111218" stroke-width="8" d="M194 192Q201 124 263 130L945 192Q973 194 991 215L1113 369Q1133 390 1129 425L1075 1057Q1070 1123 1005 1118L147 1059Q70 1053 78 976Z"/>
+    <path fill="none" stroke="#77787d" stroke-width="8" d="M92 1012Q100 1045 149 1049L1005 1108Q1059 1111 1065 1056L1119 424"/>
+    <path fill="url(#bevel)" stroke="#29292d" stroke-width="6" d="M197 186Q206 121 267 128L943 190Q975 192 992 214L1117 371Q1132 388 1129 415L1070 1036Q1065 1101 1001 1096L147 1038Q76 1033 83 964Z"/>
+    <path fill="url(#graphite)" stroke="#56565d" stroke-width="6" d="M213 188Q221 139 268 144L940 205Q961 207 977 225L1104 382Q1114 395 1112 416L1053 1034Q1049 1083 1002 1079L148 1022Q94 1018 100 967Z"/>
+    <path fill="none" stroke="#eee9e0" stroke-width="6" d="M211 191Q218 136 269 141L940 202"/>
+    <path fill="url(#corner)" d="M939 194Q970 195 989 216L1114 372Q1126 385 1125 407L1103 389L968 224Q958 211 939 206Z"/>
+    <path fill="none" stroke="#fff1d9" stroke-width="5" d="M982 219L1110 378"/>
+    <path fill="#F1C697" stroke="#1b1c21" stroke-width="7" d="M291 171L340 175L275 254L227 250Z M364 177L413 181L347 260L300 256Z"/>
+    <path fill="url(#recess)" d="M232 330Q239 265 306 271L1000 319Q1064 324 1058 389L1008 928Q1002 996 937 991L221 945Q149 940 158 870Z"/>
+    <path fill="#1c1e24" stroke="#0f1015" stroke-width="12" d="M251 334Q256 287 302 290L997 338Q1044 341 1039 389L990 925Q986 976 936 972L222 926Q170 923 176 873Z"/>
+    <path fill="none" stroke="#b49e86" stroke-width="7" d="M242 332Q249 276 305 281L999 329Q1054 333 1049 389L999 927Q994 985 936 981L222 935Q159 931 167 872Z"/>
+    <path fill="none" stroke="#f1dcc1" stroke-width="5" d="M167 876Q161 930 222 935L635 962"/>
+    <path fill="#F1C697" stroke="#15161a" stroke-width="6" d="M533 998L624 1004a9 9 0 0 1-1 18L532 1016a9 9 0 0 1 1-18Z"/>
+  </g>
+  <g transform="matrix(12.45 .843 -1.436 12.45 636 632)">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path fill="none" stroke="#fff1db" stroke-width="1.78" d="M-.8-17H-6.42L-9.92-11.4H-22.82Q-26.29-11.4-26.35-8L-26.74 13Q-26.81 16.8-23.27 16.8H-.8"/>
+      <path fill="none" stroke="#fff1db" stroke-width="1.6" d="M-21.63-11.4L-21.58-14.7H-15.34L-15.38-11.4M-26.46-2H-10.29"/>
+      <circle cx="-19.9" cy="-6.9" r="1.45" fill="#F1C697"/>
+      <path fill="none" stroke="#fff1db" stroke-width="1.8" d="M-1-8.6A10.7 10.7 0 0 0-1 12.6"/>
+      <path fill="none" stroke="#fff1db" stroke-width="1.6" d="M-.7-3.65A5.7 5.7 0 0 0-.7 7.65"/>
+    </g>
+    <g font-family="Consolas, Liberation Mono, monospace" font-weight="bold" text-anchor="middle" text-rendering="geometricPrecision" stroke-linejoin="round">
+      <text x="2.87" y="-14.24" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="8.22" y="-11.58" fill="#F1C697" font-size="8.4" stroke="#F1C697" stroke-width="0.41">\</text>
+      <text x="13.69" y="-8.69" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="19.14" y="-8.69" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="24.6" y="-8.69" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">+</text>
+      <text x="24.72" y="-1.48" fill="#F1C697" font-size="10.1" stroke="#F1C697" stroke-width="0.41">:</text>
+      <text x="24.84" y="5.25" fill="#F1C697" font-size="9.4" stroke="#F1C697" stroke-width="0.41">#</text>
+      <text x="24.96" y="12.52" fill="#F1C697" font-size="10.1" stroke="#F1C697" stroke-width="0.41">:</text>
+      <text x="25.08" y="19.36" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">+</text>
+      <text x="19.52" y="19.36" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="13.95" y="19.36" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="8.39" y="19.36" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="2.93" y="19.36" fill="#F1C697" font-size="9.6" stroke="#F1C697" stroke-width="0.41">=</text>
+      <text x="2.53" y="-6.14" fill="#F1C697" font-size="8.2" stroke="#F1C697" stroke-width="0.41">+</text>
+      <text x="7.92" y="-3.24" fill="#F1C697" font-size="8.35" stroke="#F1C697" stroke-width="0.41">#</text>
+      <text x="10.46" y="4.24" fill="#F1C697" font-size="8.4" stroke="#F1C697" stroke-width="0.41">)</text>
+      <text x="8" y="12.11" fill="#F1C697" font-size="8.35" stroke="#F1C697" stroke-width="0.41">#</text>
+      <text x="2.57" y="14.56" fill="#F1C697" font-size="8.2" stroke="#F1C697" stroke-width="0.41">+</text>
+      <text x="2.48" y="5.6" fill="#F1C697" font-size="12.6" stroke="#F1C697" stroke-width="0.41">)</text>
+      <text x="15.07" y="0.51" fill="#F1C697" font-size="9.3" stroke="#F1C697" stroke-width="0.41">-</text>
+      <text x="20.17" y="0.51" fill="#F1C697" font-size="9.3" stroke="#F1C697" stroke-width="0.41">-</text>
+    </g>
+  </g>
 </svg>
