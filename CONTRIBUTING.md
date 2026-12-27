@@ -1,11 +1,28 @@
-# Contributing to Ashenmere ASCII
+# Contributing
+
+[Report a problem](#report-a-problem) · [Build and test](#build-and-test) ·
+[Focused checks](#focused-checks) · [Code map](#code-map) · [Release](#prepare-a-release)
+
+## Report a problem
+
+[Open an issue](https://github.com/apextalyn/ashenmere-ascii/issues) for bugs and feature requests.
+[Report vulnerabilities privately](https://github.com/apextalyn/ashenmere-ascii/security/advisories/new).
+
+For a bug, include the Ashenmere ASCII version from **About / Licenses**
+(**F1**), your Windows version, steps to reproduce it and the result you
+expected. For media problems, include the input and output formats and the
+renderer and encoder shown in the status bar. Review attachments before
+sharing them. Project files can contain absolute paths.
+
+## Build and test
 
 Use Windows x64, PowerShell 7, Git for Windows with Bash in its default
 location and Python 3.15. Windows supplies curl, tar and the Direct3D shader
-compiler. Use a short writable path such as `C:\work\ash` on a volume with
-short names enabled. Run commands from the project root.
+compiler. Use a short, writable ASCII path without spaces, such as
+`C:\work\ash`. Other locations need a usable Windows short path.
+Run commands from the project root.
 
-## Build from a checkout
+### Build from a checkout
 
 ~~~powershell
 pwsh -NoProfile -File packaging/windows/prepare.ps1 -Fetch
@@ -19,19 +36,20 @@ setup, prefill `.runtime/kit/downloads` and the local Cargo registry and omit
 `-Fetch`. The build also needs a local RustSec database for offline checks.
 
 Run the second command after changes. It checks dependency origins and
-licenses, runs rustfmt, Clippy and the tests, then verifies both archives.
-The portable test unpacks the application, moves it and exercises image,
-text and video exports. Cargo-deny can refresh its advisory database during
-development. No Python packages are needed for the standard build.
+licenses, runs rustfmt, Clippy and the tests, then builds and verifies
+both ZIPs in `dist/`. The portable test exercises image, text and video
+exports before and after moving the extracted folder. The standard build
+needs no separate pip install.
 
-## Rebuild from the matching source ZIP
+### Rebuild from the matching source ZIP
 
-Use `ashenmere-ascii_0.1.1_source.zip` beside the portable download.
-Check the release asset digest before running its scripts. The automatic
-GitHub source archives do not include the local registry or native sources.
+Download [`ashenmere-ascii_0.1.1_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.1/ashenmere-ascii_0.1.1_source.zip).
+Check its SHA-256 against the [release](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.1)
+before running any scripts. GitHub's automatic source archives omit the
+local Cargo registry and native sources.
 
-Extract everything, including `.cargo`, to a fresh folder. To fetch the
-developer tools, run the following command.
+Extract everything, including `.cargo`, to a fresh folder. From that folder,
+run the following command to fetch the developer tools and rebuild the portable ZIP.
 
 ~~~powershell
 pwsh -NoProfile -File packaging/windows/rebuild.ps1 -FetchTools
@@ -53,23 +71,34 @@ two libloading test DLLs. Neither DLL ships in the portable ZIP.
 
 ## Focused checks
 
+In a prepared checkout, open a fresh PowerShell 7 session. The first
+command sets up the toolchain for that session only.
+
 ~~~powershell
 . ./packaging/windows/environment.ps1
 Invoke-AshenCheck 600 @('cargo','test','--release','--frozen','--','--nocapture')
 ~~~
 
-See [the fixtures](tests/fixtures/README.md) for the font requirements.
-For editor changes, extract the portable ZIP to a new `.runtime/editor`
-folder. Run the following in the same shell on an interactive desktop.
+See [the render fixtures](tests/fixtures/README.md) for the reference font.
+Check the output for skipped comparisons. The default Rust suite also
+skips two benchmarks and a physical GPU test. To run that test on a
+Direct3D 11 adapter, use the same shell.
+
+~~~powershell
+Invoke-AshenCheck 600 @('cargo','test','--release','--frozen','graphics_matrix','--','--ignored')
+~~~
+
+### Editor and media
+
+For the following checks, extract the portable ZIP into a fresh
+`.runtime/editor` folder. Run the editor check on an interactive desktop.
 
 ~~~powershell
 Invoke-AshenCheck 180 @('powershell.exe','-NoProfile','-File','tools/check_editor.ps1','-Folder','.runtime/editor','-Evidence','.runtime/evidence','-Movie','tests/fixtures/rotated-vfr.mp4')
 ~~~
 
-Use `-Scale 1.5` for a high-DPI run or `-RequireNvenc` to require both
-Direct3D 11 and NVIDIA encoding. The default Rust suite skips two benchmarks
-and a physical GPU test. Run the latter with the `graphics_matrix` filter
-and `-- --ignored` on suitable hardware.
+Pass `-Scale 1.5` to the editor check for a high-DPI run or `-RequireNvenc`
+to require both Direct3D 11 and NVIDIA encoding.
 
 To check more media formats, prepare an isolated environment with the
 [optional test packages](tools/requirements.txt). They provide independent
@@ -93,13 +122,17 @@ foreach ($name in 'imports','video','animation') {
 - `src/media.rs` wraps the FFmpeg adapter in `native/media.c`. `src/platform.rs` handles Windows integration and file replacement.
 - `packaging/windows/` owns tool versions, native configuration, notices and packaging. `tools/` contains the resource guard and product checks.
 
-## Changes and releases
+## Prepare a release
 
 Keep changes focused. In a pull request, describe the user-visible effect
 and the checks you ran. List any untested hardware. Update [the changelog](CHANGELOG.md)
 for changes that affect users.
 
-Use the version in Cargo.toml for the tag and both ZIP names. Use the
-changelog entry as the release notes. Keep the exact source ZIP beside the
-portable ZIP. Check both asset digests. Publication requires separate
-approval and resolution of the outstanding codec patent questions.
+Use the version in [Cargo.toml](Cargo.toml) for the `v`-prefixed tag and
+both ZIP names. Use the changelog entry for the release notes. Attach the
+tested portable ZIP and its matching source ZIP to the draft. Check the
+target commit and both SHA-256 digests before publishing. GitHub locks the
+tag and assets on publication.
+
+Publication requires the maintainer's approval. Codec patent clearance
+remains unresolved. See the [distribution notices](NOTICE.md#windows-distribution).
