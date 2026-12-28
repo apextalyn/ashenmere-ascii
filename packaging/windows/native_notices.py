@@ -92,16 +92,12 @@ def dav1d_authors(files):
     return "Additional dav1d copyright notices under the terms in dav1d.txt\n\n" + "\n".join(sorted(authors))
 
 
-def collect(kit: Path) -> dict[str, bytes]:
-    locks = {}
-    for line in (HERE / "native.lock").read_text(encoding="utf-8").splitlines():
-        name, digest, url = line.split()
-        locks[name] = (digest, kit / "downloads" / url.rsplit("/", 1)[1])
-
+def collect(kit: Path, inputs: dict) -> dict[str, bytes]:
     def checked(name):
-        expected, path = locks[name]
+        record = inputs[name]
+        path = kit / "downloads" / record["url"].rsplit("/", 1)[1]
         with path.open("rb") as f:
-            require(file_digest(f, "sha256").hexdigest() == expected, name)
+            require(file_digest(f, "sha256").hexdigest() == record["sha256"], name)
         return path
 
     result = {}

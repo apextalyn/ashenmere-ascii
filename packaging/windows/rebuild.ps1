@@ -13,19 +13,21 @@ if ($LASTEXITCODE) {throw 'Source verification failed.'}
 $downloads = New-Item -ItemType Directory -Path '.runtime\kit\downloads'
 $env:CARGO_NET_OFFLINE='true'
 $env:PYTHONDONTWRITEBYTECODE='1'
-foreach ($line in Get-Content "$PSScriptRoot\toolchain.lock","$PSScriptRoot\native.lock") {
-    $id,$digest,$url = $line.Split(' ')
-    $leaf = $url.Split('/')[-1]
-    $archive = Join-Path $downloads.FullName $leaf
-    if ($id -in 'ffmpeg','freetype','dav1d','x264','nv-codec-headers') {
-        Copy-Item -LiteralPath "vendor\native\$leaf" -Destination $archive
-    } elseif ($FetchTools) {
-        curl.exe -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 480 -o $archive $url
-        if ($LASTEXITCODE) {throw "Could not download $id"}
-    } else {
-        Copy-Item -LiteralPath (Join-Path $tools $leaf) -Destination $archive
+foreach ($lock in 'native.lock','toolchain.lock') {
+    foreach ($line in Get-Content -LiteralPath (Join-Path $PSScriptRoot $lock)) {
+        $id,$digest,$url = $line.Split(' ')
+        $leaf = $url.Split('/')[-1]
+        $archive = Join-Path $downloads.FullName $leaf
+        if ($lock -eq 'native.lock') {
+            Copy-Item -LiteralPath "vendor\native\$leaf" -Destination $archive
+        } elseif ($FetchTools) {
+            curl.exe -q --proto '=https' --proto-redir '=https' -fsSL --retry 2 --max-time 480 -o $archive $url
+            if ($LASTEXITCODE) {throw "Could not download $id"}
+        } else {
+            Copy-Item -LiteralPath (Join-Path $tools $leaf) -Destination $archive
+        }
+        if ((Get-FileHash -LiteralPath $archive).Hash -ne $digest) {throw "Bad input for $id"}
     }
-    if ((Get-FileHash -LiteralPath $archive).Hash -ne $digest) {throw "Bad input for $id"}
 }
 # Keep the bootstrap and build environments independent, just as on a developer machine.
 foreach ($step in 'prepare','build') {

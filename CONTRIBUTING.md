@@ -73,9 +73,10 @@ pwsh -NoProfile -File packaging/windows/rebuild.ps1 -FetchTools
 ~~~
 
 For an offline rebuild, replace `-FetchTools` with `-ToolArchives C:\tools\archives`.
-Supply the 14 tool archives listed in [toolchain.lock](packaging/windows/toolchain.lock)
-and [native.lock](packaging/windows/native.lock). The five native source
-archives are in `vendor/native`. The Rust library sources are in `vendor/sources`.
+Supply the tools listed in [toolchain.lock](packaging/windows/toolchain.lock).
+Both modes read all [native sources](packaging/windows/native.lock) from
+`vendor/native` and the [Rust library sources](packaging/windows/sources.lock)
+from `vendor/sources`. Each archive must match its locked SHA-256.
 
 The script verifies the inventory, rebuilds native libraries and shaders,
 compares the new configurations and FFmpeg patch with `vendor/config`,
@@ -115,6 +116,9 @@ Invoke-AshenCheck 180 @('powershell.exe','-NoProfile','-File','tools/check_edito
 
 Pass `-Scale 1.5` to the editor check for a high-DPI run or `-RequireNvenc`
 to require both Direct3D 11 and NVIDIA encoding.
+
+For a latency measurement with [probe-ui.ps1](tools/probe-ui.ps1), pass
+`-Photo tests/fixtures/pattern.png`. Use `-Smoke` to check startup without media.
 
 To check more media formats, prepare an isolated environment with the
 [optional test packages](tools/requirements.txt). They provide independent
@@ -160,9 +164,18 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 
 ## Prepare a release
 
-1. Set the version in [Cargo.toml](Cargo.toml) and update the package entry in Cargo.lock, [badge](assets/release-badge.svg), README, guide, source links and notices. Use the same version for the ZIP and the `v`-prefixed tag.
-2. Record user-visible changes, known limitations and installation or upgrade steps in the [changelog](CHANGELOG.md). Omit empty sections. Keep each paragraph or list item on one line. Set the date when releasing. For GitHub Releases, omit the version heading and promote H3 headings to H2. Keep the wording unchanged, including the source links. Check links, badges and screenshots in both GitHub themes.
-3. Build from the reviewed, clean `main` commit. Check the extracted portable ZIP and run the [editor checks](#editor-and-media). Rebuild the local Git export in a fresh directory on the same machine. Compare the resulting ZIPs before preparing the tag.
+1. Set the version in [Cargo.toml](Cargo.toml) and update Cargo.lock, the
+   [badge](assets/release-badge.svg), README, guide, source links and notices.
+   Use the version prefixed with `v` for both the tag and the GitHub title.
+2. Write changes once in [CHANGELOG.md](CHANGELOG.md). Use a dated version
+   heading linked to the release. Start with the changes since the previous
+   release. Use `###` headings when grouping helps. Include relevant limitations,
+   migration steps and safety notices. Keep routine setup in the [guide](docs/guide.md#start).
+3. Build from the reviewed, clean `main` commit. Review
+   `.runtime/evidence/release-notes.md` and check links, badges and screenshots
+   in both GitHub themes. Run the [editor checks](#editor-and-media) on the
+   extracted ZIP. Rebuild the local Git export in a fresh directory on the
+   same machine and compare the ZIPs before preparing the tag.
 
 ~~~powershell
 $check = New-Item -ItemType Directory .runtime/rebuild -ErrorAction Stop
@@ -206,8 +219,11 @@ compare both downloads with the exact source inventory used for the build.
 python -B -m tools.run_capped --gib 8 --seconds 180 -- python -B packaging/windows/source.py --check-archives .runtime/tag.zip .runtime/tag.tar.gz
 ~~~
 
-Create a draft for the verified tag. Attach only the tested portable ZIP
-and verify its SHA-256. Keep both automatic source links next to the download
-for the lifetime of the release. Publish only with maintainer approval.
+Create a draft for the verified tag. Use the generated `release-notes.md`
+as the body. The build preserves the changelog's topical headings and adds
+links to the tagged guide, build instructions and both source archives.
+Correct the inputs and rebuild if needed. Attach only the tested portable
+ZIP and verify its SHA-256. Keep both automatic source links available for
+the lifetime of the release. Publish only with maintainer approval.
 Never replace or remove a published immutable release or its tag.
 Codec patent clearance remains unresolved. See the [distribution notices](NOTICE.md#windows-distribution).

@@ -16,7 +16,6 @@ import zipfile
 
 from verify import EVIDENCE, HOST, KIT, PORTABLE, ROOT, VERSION, WIN, checked_inputs, digest, license_sources, need, packages, run
 
-NATIVE = {'ffmpeg', 'dav1d', 'freetype', 'nv-codec-headers', 'x264'}
 CARGO_CONFIG = b"""[source.crates-io]
 replace-with = "local"
 
@@ -61,15 +60,13 @@ def project_files():
 def sources():
     yield from project_files()
     inputs = checked_inputs()
-    for name in sorted(NATIVE):
-        leaf=inputs[name]["url"].split("/")[-1]
-        yield "vendor/native/"+leaf, KIT/'downloads'/leaf
-    for line in (WIN/'sources.lock').read_text('utf8').splitlines():
-        _, sha, url = line.split()
-        name = url.split('/')[-1]
-        path = KIT/'downloads'/name
-        need(digest(path) == sha, "Bad source archive: "+name)
-        yield 'vendor/sources/'+name, path
+    for folder in ('native', 'sources'):
+        for line in (WIN / f'{folder}.lock').read_text('utf8').splitlines():
+            _, sha, url = line.split()
+            name = url.rsplit('/', 1)[-1]
+            path = KIT / 'downloads' / name
+            need(digest(path) == sha, "Bad source archive: " + name)
+            yield f'vendor/{folder}/{name}', path
     yield from configuration(inputs)
     yield from registry()
 

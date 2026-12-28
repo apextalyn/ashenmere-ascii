@@ -15,13 +15,37 @@ import zipfile
 if not __debug__:
     raise SystemExit("Portable checks require Python assertions.")
 
-version=tomllib.loads(Path("Cargo.toml").read_text("utf8"))["package"]["version"]
+package=tomllib.loads(Path("Cargo.toml").read_text("utf8"))["package"]
+version=package["version"]
 filename=f"ashenmere-ascii_{version}_windows-x64.zip"
 ev=Path(".runtime/evidence")
 archive=ev/"candidate.tmp" if sys.argv[1:]==["--candidate"] else Path("dist")/filename
 inputs=Path("tests/fixtures").resolve()
 expected=json.loads((inputs/"observations.json").read_text())["renders"]["auto"]["sha256"]
 proof=json.loads((ev/"provenance.json").read_text())["binary"]
+
+
+def check_release_notes():
+    sys.path.insert(0, str(Path("packaging/windows").resolve()))
+    from verify import release_notes
+
+    notes = (ev / "release-notes.md").read_text("utf8")
+    tag = f"v{version}"
+    heading = f"## [{tag}]({package['repository']}/releases/tag/{tag}) · 2026-01-01"
+    warning = ("- **Update** — Back up your projects before migration.\n\n"
+               "Re-export previously truncated clips.\n\n### Limitations\n\n- Windows x64 only.")
+    legacy = f"{heading}\n\n### What's changed\n\n- Fixed export.\n\n### Install and update\n\n"
+    assert warning in release_notes(legacy + warning), "Lost version-specific update guidance"
+    linked = release_notes(legacy + "- **Source code** — [ZIP](source.zip)\n\n" + warning)
+    assert warning in linked and "source.zip" in linked and "/archive/refs/tags/" not in linked
+    assert not re.search(r"^#{1,2} |^### What's changed$", notes, re.M)
+    assert f">{tag}</text>" in Path("assets/release-badge.svg").read_text("utf8")
+    readme = Path("README.md").read_text("utf8")
+    for page in (readme, Path("docs/guide.md").read_text("utf8")):
+        assert f"/releases/tag/{tag}" in page and f"/releases/download/{tag}/{filename}" in page
+    for suffix in ("zip", "tar.gz"):
+        url = f"{package['repository']}/archive/refs/tags/{tag}.{suffix}"
+        assert url in notes and url in readme, url
 
 
 def sha(data):
@@ -78,6 +102,9 @@ def check_licenses(book):
             assert crate["selected"]=="GPL-3.0-only"
     return dict(crate_count=len(graph),components=len(entries),texts=len(texts),references=sum(map(len,seen.values())))
 
+
+if sys.argv[1:] == ["--candidate"]:
+    check_release_notes()
 
 with tempfile.TemporaryDirectory(dir=".runtime/tmp") as td:
     root=Path(td).resolve()

@@ -2,6 +2,16 @@
 # Run with Windows PowerShell under tools.run_capped. Test only application-owned windows.
 param([Parameter(Mandatory)][string]$Folder,[string]$Photo,[switch]$Smoke,[int]$Runs=1,[int]$Steps=8,[string]$Tag='ui',[string]$Scale,[ValidateSet("auto","cpu","d3d11")][string]$Renderer="auto")
 $ErrorActionPreference='Stop'
+if ($Runs -lt 1 -or (!$Smoke -and $Steps -lt 1)) {
+    throw 'Use at least one run and at least one step per latency measurement.'
+}
+if (!$Smoke -and [string]::IsNullOrWhiteSpace($Photo)) {
+    throw 'Pass -Photo with an input image to measure latency, or use -Smoke.'
+}
+if ($Photo) {
+    if (!(Test-Path -LiteralPath $Photo -PathType Leaf)) {throw "Input image not found: $Photo"}
+    $photoPath=(Resolve-Path -LiteralPath $Photo).Path
+}
 Add-Type -AssemblyName System.Drawing,UIAutomationClient,UIAutomationTypes
 Add-Type -TypeDefinition @"
 using System;
@@ -18,7 +28,6 @@ public static class WindowProbe {
 "@ -ReferencedAssemblies System.Drawing
 [void][WindowProbe]::SetProcessDPIAware()
 $proof=Join-Path $PWD '.runtime\evidence'
-if($Photo){$photoPath=(Resolve-Path -LiteralPath $Photo).Path}
 $dir=(Resolve-Path -LiteralPath $Folder).Path
 $exe=Join-Path $dir 'Ashenmere ASCII.exe'
 $records=@()
@@ -61,6 +70,7 @@ foreach($trial in 1..$Runs) {
         $latency=@()
         $size=New-Object Drawing.Rectangle
         [void][WindowProbe]::GetClientRect($window,[ref]$size)
+        $root=[Windows.Automation.AutomationElement]::FromHandle($window)
         if($trial -eq 1){
             $bitmap=New-Object Drawing.Bitmap($size.Width,$size.Height)
             $graphics=[Drawing.Graphics]::FromImage($bitmap)
@@ -69,7 +79,6 @@ foreach($trial in 1..$Runs) {
             finally{$graphics.ReleaseHdc($hdc);$graphics.Dispose()}
             $bitmap.Save((Join-Path $proof "$Tag.png"),[Drawing.Imaging.ImageFormat]::Png)
             $bitmap.Dispose()
-            $root=[Windows.Automation.AutomationElement]::FromHandle($window)
             $elements=$root.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
             $tree=foreach($element in $elements){
                 $info=$element.Current

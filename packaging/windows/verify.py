@@ -16,7 +16,8 @@ import licenses
 import native_notices
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"]["version"]
+PACKAGE = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"]
+VERSION = PACKAGE["version"]
 WIN = ROOT / "packaging/windows"
 KIT = ROOT / ".runtime/kit"
 EVIDENCE = ROOT / ".runtime/evidence"
@@ -28,6 +29,31 @@ PORTABLE = ROOT / "dist" / f"ashenmere-ascii_{VERSION}_windows-x64.zip"
 def need(ok, message):
     if not ok:
         raise SystemExit(message)
+
+
+def release_notes(changelog):
+    repo, tag = PACKAGE["repository"], f"v{VERSION}"
+    sections = re.split(r"^## ", changelog, flags=re.M)[1:]
+    if sections and sections[0].partition("\n")[0] in ("Unreleased", "[Unreleased]"):
+        sections = sections[1:]
+    heading = f"[{tag}]({repo}/releases/tag/{tag})"
+    need(sections and re.fullmatch(re.escape(heading) + r" · \d{4}-\d\d-\d\d", sections[0].partition("\n")[0])
+         and sum(s.startswith(f"[{tag}]") for s in sections) == 1,
+         f"Expected one latest CHANGELOG.md entry for {tag}")
+    need(len(sections) == 1 or re.match(r"\[v\d", sections[1]),
+         "Use ### for topical headings inside a CHANGELOG.md release")
+    body = sections[0].partition("\n")[2].strip()
+    changes, _, install = body.partition("\n### Install and update\n")
+    body = body.removeprefix("### What's changed\n").strip()
+    need(any(line.strip() and not line.startswith("#") for line in changes.splitlines()),
+         f"Empty CHANGELOG.md entry for {tag}")
+    # Legacy instructions can include migrations and links to a separate source ZIP.
+    if "- **Source code**" in install:
+        return body + "\n"
+    return (f"{body}\n\n[Install and update]({repo}/blob/{tag}/docs/guide.md#start) · "
+            f"[Build instructions]({repo}/blob/{tag}/CONTRIBUTING.md#rebuild-from-a-release)\n\n"
+            f"Matching sources and dependencies · [ZIP]({repo}/archive/refs/tags/{tag}.zip) · "
+            f"[tar.gz]({repo}/archive/refs/tags/{tag}.tar.gz)\n")
 
 
 def digest(path):
@@ -192,7 +218,7 @@ def inspect(exe):
     return dict(imports=imports,bytes=len(data),sha256=digest(exe),ffmpeg=flags,shaders=shaders)
 
 
-def materials(notices, dirs):
+def materials(notices, dirs, inputs):
     names = {"LICENSE":ROOT/"LICENSE",
              "NOTICE.md":ROOT/"NOTICE.md","Inter-OFL.txt":ROOT/"assets/Inter-OFL.txt",
              "dav1d.txt":KIT/"media/dav1d-1.5.4/COPYING",
@@ -211,7 +237,7 @@ def materials(notices, dirs):
         name=f"crates/{crate}/{f.name}"
         need(name not in names,"Conflicting notice: "+name)
         names[name]=f
-    extra=native_notices.collect(KIT)
+    extra=native_notices.collect(KIT, inputs)
     extra.update(crate_notices.collect(dirs))
     need(digest(WIN/"notices/CC-BY-4.0.txt")=="9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411","CC BY terms changed")
     for path in ["PATENTS", "packaging/windows/notices/CC-BY-4.0.txt"]:
@@ -224,6 +250,8 @@ def materials(notices, dirs):
 
 
 def package(records, documents):
+    notes = release_notes((ROOT / "CHANGELOG.md").read_text("utf8"))
+    (EVIDENCE / "release-notes.md").write_text(notes, encoding="utf8", newline="\n")
     inventory = (ROOT if (ROOT/"vendor/registry").is_dir() else EVIDENCE) / "SOURCE-SHA256SUMS.txt"
     text = licenses.combine(VERSION, digest(inventory), records, documents, EVIDENCE)
     names = {"Ashenmere ASCII.exe":TARGET.read_bytes(), "LICENSES.txt":text}
@@ -267,4 +295,4 @@ if __name__=="__main__":
             native_info["bitstream_filters"]=sorted(re.findall(r"^#define CONFIG_(\w+_BSF) 1$",
                 (KIT/"media/ffmpeg-9.0.2/config_components.h").read_text(),re.M))
             (EVIDENCE/"provenance.json").write_text(json.dumps(native_info,indent=2),encoding="utf-8")
-            package(deps,materials(notices,dirs) | headers)
+            package(deps, materials(notices, dirs, native_info["inputs"]) | headers)
