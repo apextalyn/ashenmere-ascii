@@ -36,39 +36,54 @@ FFmpeg locally. The Rust host is `x86_64-pc-windows-gnullvm`. For offline
 setup, prefill `.runtime/kit/downloads` and the local Cargo registry and omit
 `-Fetch`. The build also needs a local RustSec database for offline checks.
 
-Run the second command after changes. It checks dependency origins and
-licenses, runs rustfmt, Clippy and the tests, then builds and verifies
-both ZIPs in `dist/`. The portable test exercises image, text and video
-exports before and after moving the extracted folder. The standard build
-needs no separate pip install.
+The second command checks dependency origins and licenses, runs rustfmt,
+Clippy and the tests, then builds one Windows ZIP in `dist/`. It verifies
+both files, their license index and image, text and video exports before
+and after moving the extracted folder. The standard build needs no pip
+install. It also checks both Git archive formats in a temporary Git index.
+All source rehearsal files stay under `.runtime/`.
 
-### Rebuild from the matching source ZIP
+### Rebuild from a release
 
-Download [`ashenmere-ascii_0.1.2_source.zip`](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_source.zip).
-Check its SHA-256 against the [release](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2)
-before running any scripts. GitHub's automatic source archives omit the
-local Cargo registry and native sources.
+Starting with v0.1.3, use **Source code (zip)** or **Source code (tar.gz)**
+on the [same release](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.3)
+as the executable. The release tag includes the dependencies. A download
+of `main` is a developer checkout. For v0.1.1 and v0.1.2, use the separate
+source ZIP on that release.
 
-Extract everything, including `.cargo`, to a fresh folder. From that folder,
-run the following command to fetch the developer tools and rebuild the portable ZIP.
+Extract the whole archive, including `.cargo`, to a fresh folder. Open a
+shell inside the extracted project. Compare the following hash with the
+one at the top of **LICENSES.txt** in the verified portable ZIP. GitHub
+can [recompress source archives](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives#stability-of-source-code-archives).
+The manifest covers the individual files.
 
 ~~~powershell
+Get-FileHash -Algorithm SHA256 .\SOURCE-SHA256SUMS.txt
+~~~
+
+Verify the extracted files against the manifest before running the build.
+The first command below reads the files without executing project code.
+
+~~~powershell
+Get-Content .\SOURCE-SHA256SUMS.txt | ForEach-Object {
+    $sha, $name = $_ -split '  ', 2
+    if ((Get-FileHash -LiteralPath $name).Hash -ne $sha) { throw "Source mismatch in $name" }
+}
 pwsh -NoProfile -File packaging/windows/rebuild.ps1 -FetchTools
 ~~~
 
 For an offline rebuild, replace `-FetchTools` with `-ToolArchives C:\tools\archives`.
 Supply the 14 tool archives listed in [toolchain.lock](packaging/windows/toolchain.lock)
-and [native.lock](packaging/windows/native.lock). The five archives already
-in `vendor/native` are source inputs. The matching Rust library sources are
-in `vendor/sources`.
+and [native.lock](packaging/windows/native.lock). The five native source
+archives are in `vendor/native`. The Rust library sources are in `vendor/sources`.
 
-The script checks the inventory and tool hashes, rebuilds native libraries
-and shaders, runs the tests and verifies the portable ZIP. Cargo uses only
-`vendor/registry`. Reproduction skips the live advisory check. The scripts
-apply the FFmpeg edit recorded in `vendor/config/ffmpeg.patch` and regenerate
-the configurations. See `vendor/packages.json` for the release, test and
-resolver dependencies. Cargo archives retain upstream fixtures, including
-two libloading test DLLs. Neither DLL ships in the portable ZIP.
+The script verifies the inventory, rebuilds native libraries and shaders,
+compares the new configurations and FFmpeg patch with `vendor/config`,
+then tests and packages the editor. Cargo uses only `vendor/registry`.
+The main build runs the live advisory check separately. See
+`vendor/packages.json` for the release, test and resolver dependencies.
+The original crates retain upstream fixtures, including two libloading
+test DLLs. Neither DLL ships in the portable ZIP.
 
 ## Focused checks
 
@@ -131,8 +146,7 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 - Write in American English. Use one page title, sentence case for headings
   and **bold** for exact control names. Test examples in PowerShell.
 - Keep the [README](README.md) short. Put settings, shortcuts and commands
-  in the [guide](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md) and keep [the portable quick start](packaging/windows/quickstart.txt)
-  usable offline.
+  in the [guide](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md).
 - Capture the actual editor. Leave out the desktop and personal paths.
   Keep the [screenshot](assets/screenshots/editor.png) at its original aspect
   ratio as a lossless PNG with 16 px transparent corners. Pair it with an
@@ -146,13 +160,54 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 
 ## Prepare a release
 
-1. Use [Cargo.toml](Cargo.toml) for the version, the `v`-prefixed tag and
-   both ZIP names. Update the [release badge](assets/release-badge.svg),
-   download links, guide and quick start together.
-2. Record user-visible changes, known limitations and installation or upgrade steps in the [changelog](CHANGELOG.md), in that order. Omit empty sections. Keep each paragraph or list item on one line. For GitHub Releases, omit the version heading and promote H3 headings to H2. Keep the wording unchanged. Check links, badges and screenshots in GitHub's light and dark themes.
-3. Attach the tested portable ZIP and matching source ZIP to the draft.
-   Verify the target commit and both SHA-256 digests before publishing.
-   GitHub locks the tag and assets on publication.
+1. Set the version in [Cargo.toml](Cargo.toml) and update the package entry in Cargo.lock, [badge](assets/release-badge.svg), README, guide, source links and notices. Use the same version for the ZIP and the `v`-prefixed tag.
+2. Record user-visible changes, known limitations and installation or upgrade steps in the [changelog](CHANGELOG.md). Omit empty sections. Keep each paragraph or list item on one line. Set the date when releasing. For GitHub Releases, omit the version heading and promote H3 headings to H2. Keep the wording unchanged, including the source links. Check links, badges and screenshots in both GitHub themes.
+3. Build from the reviewed, clean `main` commit. Check the extracted portable ZIP and run the [editor checks](#editor-and-media). Rebuild the local Git export in a fresh directory on the same machine. Compare the resulting ZIPs before preparing the tag.
 
-Publication requires the maintainer's approval. Codec patent clearance
-remains unresolved. See the [distribution notices](NOTICE.md#windows-distribution).
+~~~powershell
+$check = New-Item -ItemType Directory .runtime/rebuild -ErrorAction Stop
+tar.exe -xf .runtime/evidence/tag.tar.gz --strip-components 1 -C $check.FullName
+if ($LASTEXITCODE) { throw 'Extraction failed.' }
+pwsh -NoProfile -File .runtime/rebuild/packaging/windows/rebuild.ps1 -ToolArchives .runtime/kit/downloads
+if ($LASTEXITCODE) { throw 'Rebuild failed.' }
+$zip = Get-Item dist/*_windows-x64.zip
+if ((Get-FileHash $zip).Hash -ne (Get-FileHash ".runtime/rebuild/dist/$($zip.Name)").Hash) { throw 'Portable ZIPs differ.' }
+~~~
+
+### Tag the matching sources
+
+After approval, use a detached worktree at the **same main commit**.
+Only the local registry, source inputs, configuration and inventory are
+added in its child commit. Check the tree ID against the rehearsal before
+committing. Do not merge this child into `main`.
+
+~~~powershell
+$tag = python -B -c "import tomllib; print('v' + tomllib.load(open('Cargo.toml','rb'))['package']['version'])"
+if ($LASTEXITCODE -or (git status --porcelain)) { throw 'Start with a clean checkout.' }
+git worktree add --detach .runtime/release HEAD
+if ($LASTEXITCODE) { throw 'Use a fresh release worktree.' }
+tar.exe -xf .runtime/evidence/tag.tar.gz --strip-components 1 -C .runtime/release
+if ($LASTEXITCODE) { throw 'Extraction failed.' }
+git -C .runtime/release add -f -- vendor .cargo/config.toml SOURCE-SHA256SUMS.txt
+if ($LASTEXITCODE) { throw 'Could not stage source inputs.' }
+$tree = git -C .runtime/release write-tree
+if ($LASTEXITCODE -or $tree -cne (Get-Content .runtime/evidence/release-tree.txt)) { throw 'Unexpected release tree.' }
+git -C .runtime/release commit -m "build: include corresponding sources for $tag"
+if ($LASTEXITCODE) { throw 'Source commit failed.' }
+git -C .runtime/release tag -a $tag -m "Ashenmere ASCII $tag"
+~~~
+
+Verify the tag's commit, parent and tree before pushing that tag. Wait for
+the Windows tag check. Download the two GitHub archives for the tag as
+`.runtime/tag.zip` and `.runtime/tag.tar.gz`. From the original checkout,
+compare both downloads with the exact source inventory used for the build.
+
+~~~powershell
+python -B -m tools.run_capped --gib 8 --seconds 180 -- python -B packaging/windows/source.py --check-archives .runtime/tag.zip .runtime/tag.tar.gz
+~~~
+
+Create a draft for the verified tag. Attach only the tested portable ZIP
+and verify its SHA-256. Keep both automatic source links next to the download
+for the lifetime of the release. Publish only with maintainer approval.
+Never replace or remove a published immutable release or its tag.
+Codec patent clearance remains unresolved. See the [distribution notices](NOTICE.md#windows-distribution).

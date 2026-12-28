@@ -4,50 +4,90 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 import zipfile
 
+if not __debug__:
+    raise SystemExit("Portable checks require Python assertions.")
+
 version=tomllib.loads(Path("Cargo.toml").read_text("utf8"))["package"]["version"]
-archive=Path(f"dist/ashenmere-ascii_{version}_windows-x64.zip")
+filename=f"ashenmere-ascii_{version}_windows-x64.zip"
 ev=Path(".runtime/evidence")
+archive=ev/"candidate.tmp" if sys.argv[1:]==["--candidate"] else Path("dist")/filename
 inputs=Path("tests/fixtures").resolve()
 expected=json.loads((inputs/"observations.json").read_text())["renders"]["auto"]["sha256"]
 proof=json.loads((ev/"provenance.json").read_text())["binary"]
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
-with tempfile.TemporaryDirectory() as td:
-    root=Path(td)
-    result={"archive":archive.name,"archive_sha256":sha(archive.read_bytes()),"checks":[]}
+
+def check_licenses(book):
+    book.decode("utf8")
+    end=b"\n\nEnd of licenses and notices.\n"
+    assert book.startswith(f"Ashenmere ASCII {version} |".encode()) and book.endswith(end)
+    header,*pages=book.removesuffix(end).split(b"\n\n=== ")
+    manifest=Path("SOURCE-SHA256SUMS.txt") if Path("vendor/registry").is_dir() else ev/"SOURCE-SHA256SUMS.txt"
+    assert sha(manifest.read_bytes()).encode() in header and f"/releases/tag/v{version}\n".encode() in header
+    expected_index=json.loads((ev/"license-index.json").read_text("utf8"))
+    entries={}
+    texts={}
+    for page in pages:
+        label,body=page.split(b" ===\n",1)
+        if label.startswith(b"Text "):
+            assert int(label[5:])==len(texts)+1
+            texts[label[5:]]=body
+        else:
+            assert label.decode() not in entries
+            entries[label.decode()]=body
+    assert len(texts)==len(set(texts.values()))
+    seen={}
+    originals={}
+    for title,body in entries.items():
+        refs=[(i,path) for i,paths in re.findall(rb"^\[(\d+)\] (.+)$",body,re.M) for path in paths.split(b" | ")]
+        seen[title]={path.decode():sha(texts[i]) for i,path in refs}
+        assert len(refs)==len(seen[title])
+        if not title.startswith("Rust · "):
+            originals.update({path.decode():texts[i] for i,path in refs})
+    assert seen==expected_index and set(map(sha,texts.values()))=={h for doc in seen.values() for h in doc.values()}
+    for name,path in {"LICENSE":"LICENSE","NOTICE.md":"NOTICE.md","PATENTS":"PATENTS",
+                      "CC-BY-4.0.txt":"packaging/windows/notices/CC-BY-4.0.txt","Inter-OFL.txt":"assets/Inter-OFL.txt"}.items():
+        assert originals[name]==Path(path).read_bytes()
+    assert {"FreeType-other.txt","ffmpeg/extra.txt","mingw/runtime.txt"}<=originals.keys()
+    for name in ("nvEncodeAPI.h","dynlink_cuda.h","dynlink_cuviddec.h","dynlink_nvcuvid.h","dynlink_loader.h"):
+        header=Path(".runtime/kit/media/sdk/include/ffnvcodec",name).read_bytes()
+        assert originals["nv-codec-headers/"+name]==header.partition(b"*/")[0]+b"*/"
+    assert b"This software is based in part on the work of the Independent JPEG Group." in originals["NOTICE.md"]
+    assert b"CompuServe Incorporated" in originals["NOTICE.md"]
+    blur=originals["crates/resvg-0.49.0/Getreuer-BSD.txt"]
+    assert b"gaussianiir2d.c (2011)" in blur and b"Simplified BSD License" in blur
+    assert blur.endswith(Path("packaging/windows/notices/crate-getreuer.txt").read_bytes())
+    graph=json.loads((ev/"slint-crates.json").read_text("utf8"))
+    for crate in graph:
+        stem=crate["name"]+"-"+crate["version"]
+        assert all(("crates/"+stem+"/"+leaf) in seen[stem] for leaf in crate["notices"])
+        assert all(value.encode() in entries[stem] for value in (crate["license"],crate["selected"],
+                   crate["scope"],crate["sha256"],crate["source"],*crate["external_notices"]))
+        if "slint" in crate["name"]:
+            assert crate["selected"]=="GPL-3.0-only"
+    return dict(crate_count=len(graph),components=len(entries),texts=len(texts),references=sum(map(len,seen.values())))
+
+
+with tempfile.TemporaryDirectory(dir=".runtime/tmp") as td:
+    root=Path(td).resolve()
+    result={"archive":filename,"archive_sha256":sha(archive.read_bytes()),"checks":[]}
     with zipfile.ZipFile(archive) as z:
         names=z.namelist()
         sums=json.loads((ev/"portable-files.json").read_text("utf8"))
-        assert len(names)==len(set(n.casefold() for n in names)) and z.testzip() is None
-        assert set(names)==set(sums)
-        assert all(not Path(n).anchor and '..' not in Path(n).parts and ':' not in n for n in names)
-        assert [n for n in names if n.lower().endswith((".exe",".msi",".dll",".bat",".ps1",".pyd",".py"))]==["Ashenmere ASCII.exe"]
-        assert all(sha(z.read(n))==h for n,h in sums.items())
-        required={"LICENSE","NOTICE.md","licenses/PATENTS","licenses/CC-BY-4.0.txt",
-                  "licenses/FreeType-other.txt","licenses/ffmpeg/extra.txt","licenses/mingw/runtime.txt",
-                  "licenses/Inter-OFL.txt","licenses/nv-codec-headers.txt","licenses/Rust-library.html"}
-        assert required <= set(names)
-        for page in ("LICENSE","NOTICE.md","PATENTS"):
-            assert z.read("licenses/"+page if page=="PATENTS" else page)==Path(page).read_bytes()
-        assert b"This software is based in part on the work of the Independent JPEG Group." in z.read("NOTICE.md")
-        assert all(b"CompuServe Incorporated" in z.read(n) for n in ("NOTICE.md","README.txt"))
-        blur=z.read("licenses/crates/resvg-0.49.0/Getreuer-BSD.txt")
-        assert b"gaussianiir2d.c (2011)" in blur and b"Simplified BSD License" in blur
-        assert blur.endswith(Path("packaging/windows/notices/crate-getreuer.txt").read_bytes())
-        graph=json.loads(z.read("licenses/crates.json"))
-        for crate in graph:
-            stem=crate["name"]+"-"+crate["version"]
-            assert crate["selected"] and all("licenses/crates/"+stem+"/"+leaf in sums for leaf in crate["notices"])
-            if "slint" in crate["name"]:
-                assert crate["selected"]=="GPL-3.0-only"
-        result.update(crate_count=len(graph),notice_entries=sum(n.startswith("licenses/") for n in names))
+        assert names==["Ashenmere ASCII.exe","LICENSES.txt"] and z.testzip() is None
+        assert set(names)==set(sums) and all(sha(z.read(n))==h for n,h in sums.items())
+        result.update(check_licenses(z.read("LICENSES.txt")))
         assert sums["Ashenmere ASCII.exe"]==proof["sha256"]
         result.update(files=len(names),exe_sha256=proof["sha256"],payload_bytes=sum(i.file_size for i in z.infolist()))
         app=root/"App"

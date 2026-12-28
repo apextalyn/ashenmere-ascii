@@ -2,8 +2,7 @@
 
 Turn images, animations and video into ASCII art on Windows.
 [Project overview](https://github.com/apextalyn/ashenmere-ascii) ·
-[v0.1.2 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2) ·
-[Bundled quick start](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.2/packaging/windows/quickstart.txt)
+[v0.1.3 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.3)
 
 [Start](#start) · [Appearance](#appearance) · [Formats and output](#output) ·
 [Clips and audio](#clips-and-audio) · [Projects](#projects) ·
@@ -13,10 +12,10 @@ Turn images, animations and video into ASCII art on Windows.
 
 The portable editor requires Windows x64 and **Consolas Regular**. It runs
 offline without an installer, administrator access or a separate runtime.
-Version 0.1.2 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
+Version 0.1.3 was tested on **Windows 11 x64**. Windows 10 x64 is unverified.
 
-1. Download the [portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_windows-x64.zip).
-   Extract the entire archive into a writable folder and run **Ashenmere ASCII.exe**.
+1. Download the [portable ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.3/ashenmere-ascii_0.1.3_windows-x64.zip).
+   Extract **Ashenmere ASCII.exe** and **LICENSES.txt** into the same writable folder and run the executable.
 2. Select **Open media** or drop a local file into the editor. Large videos
    can take a moment to open while Ashenmere indexes their frames.
 3. Switch to **Compare**. The original appears on the left and the ASCII
@@ -173,6 +172,10 @@ $app = '.\Ashenmere ASCII.exe'
 
 ## Help
 
-Press **F1** for the license and third-party notices offline.
+Press **F1** for **About / Licenses**. Choose **Read GPLv3**, **Notices** or
+**Components**. Filter components by name and press **Enter** to move to
+the list. Use the arrow keys to browse and **Esc** to go back. The viewer
+reads **LICENSES.txt** next to the executable and works offline.
+
 [Report a bug](https://github.com/apextalyn/ashenmere-ascii/issues) ·
 [Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md)

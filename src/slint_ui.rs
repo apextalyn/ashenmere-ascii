@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 apextalyn
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod frame;
+mod licenses;
+
 use crate::app::{Action, App};
-use slint::winit_030::{
-    EventResult, WinitWindowAccessor,
-    winit::{dpi::PhysicalPosition, event::WindowEvent},
-};
+use slint::winit_030::{EventResult, WinitWindowAccessor, winit::event::WindowEvent};
 use slint::{
     CloseRequestResponse, Color, ComponentHandle, Image, SharedPixelBuffer, SharedString, Timer,
     TimerMode, VecModel,
@@ -14,7 +14,7 @@ use std::{cell::RefCell, rc::Rc, time::Duration};
 
 slint::slint! {
     #[edition = "1.19"]
-    export {Editor, Setting, Values, Bounds, Command} from "ui/editor.slint";
+    export {Artwork, Editor, LicenseBook, Setting, Values, Bounds, Command, TitleHit} from "ui/editor.slint";
 }
 
 impl Setting {
@@ -111,6 +111,27 @@ fn picture(frame: &image::RgbaImage) -> Image {
     ))
 }
 
+// Pre-filter the thin rim in premultiplied color. Lanczos leaves halos in the small corners.
+fn scaled_logo(icon: Image, pixels: i32) -> Image {
+    let Some(rgba) = icon.to_rgba8_premultiplied() else {
+        return icon;
+    };
+    let size = pixels.clamp(1, rgba.width() as i32) as u32;
+    let source = image::ImageBuffer::<image::Rgba<u8>, _>::from_raw(
+        rgba.width(),
+        rgba.height(),
+        rgba.as_bytes(),
+    )
+    .expect("Slint provides packed RGBA pixels");
+    let scaled =
+        image::imageops::resize(&source, size, size, image::imageops::FilterType::CatmullRom);
+    Image::from_rgba8_premultiplied(SharedPixelBuffer::clone_from_slice(
+        scaled.as_raw(),
+        size,
+        size,
+    ))
+}
+
 fn display(ui: &Editor, app: &App, redraw: bool) {
     ui.set_filename(app.name.as_str().into());
     ui.set_info(app.info.as_str().into());
@@ -169,6 +190,19 @@ fn begin_crop(ui: &Editor, app: &App) {
 
 pub fn run(path: Option<&std::path::Path>) -> Result<(), String> {
     let ui = Editor::new().map_err(|e| e.to_string())?;
+    ui.global::<Artwork>().on_scaled_logo(scaled_logo);
+    let scene = RefCell::new(ashenmere_ascii::render::Landscape::default());
+    ui.global::<Artwork>()
+        .on_landscape(move |width, water, phase| {
+            let Ok(frame) = scene.borrow_mut().draw(width, water.then_some(phase)) else {
+                return Image::default();
+            };
+            Image::from_rgb8(SharedPixelBuffer::clone_from_slice(
+                frame.as_raw(),
+                frame.width(),
+                frame.height(),
+            ))
+        });
     ui.set_version(env!("CARGO_PKG_VERSION").into());
     ui.on_document(|license| {
         if license {
@@ -177,10 +211,7 @@ pub fn run(path: Option<&std::path::Path>) -> Result<(), String> {
             include_str!("../NOTICE.md").into()
         }
     });
-    ui.on_open_licenses(|| match ashenmere_ascii::platform::open_licenses() {
-        Ok(()) => SharedString::default(),
-        Err(message) => message.into(),
-    });
+    licenses::install(&ui);
     // Replacing a ComboBox model also resets its selection. The movie list is fixed.
     ui.set_formats(
         Rc::new(VecModel::from(
@@ -296,29 +327,12 @@ pub fn run(path: Option<&std::path::Path>) -> Result<(), String> {
             && !ui.get_showing_about();
         match event {
             WindowEvent::RedrawRequested if !positioned.replace(true) => {
-                ui.window().with_winit_window(|window| {
-                    let Some(monitor) = window.current_monitor() else {
-                        return;
-                    };
-                    let screen = monitor.size();
-                    let origin = monitor.position();
-                    let scale = ui.window().scale_factor();
-                    let size = window.inner_size();
-                    let w = (size.width as f32 / scale)
-                        .min(screen.width as f32 / scale - 26.)
-                        .max(620.);
-                    let h = (size.height as f32 / scale)
-                        .min(screen.height as f32 / scale - 94.)
-                        .max(350.);
-                    ui.window().set_size(slint::PhysicalSize::new(
-                        (w * scale) as u32,
-                        (h * scale) as u32,
-                    ));
-                    window.set_outer_position(PhysicalPosition::new(
-                        origin.x + ((screen.width as f32 - w * scale) / 2.).max(0.) as i32,
-                        origin.y + ((screen.height as f32 - (h + 70.) * scale) / 2.).max(0.) as i32,
-                    ));
-                });
+                let installed = ui
+                    .window()
+                    .with_winit_window(|window| frame::install(&ui, window));
+                if installed != Some(true) {
+                    ui.set_custom_frame(false);
+                }
             }
             WindowEvent::HoveredFile(_) => ui.set_hovering(accept),
             WindowEvent::HoveredFileCancelled => ui.set_hovering(false),
@@ -363,6 +377,25 @@ pub fn run(path: Option<&std::path::Path>) -> Result<(), String> {
     timer.stop();
     app.borrow_mut().shutdown();
     result
+}
+
+#[test]
+fn logo_preserves_transparent_corners_at_display_sizes() {
+    let source = image::load_from_memory(include_bytes!("../assets/ashenmere.png")).unwrap();
+    let icon = picture(&source.into_rgba8());
+    for size in [
+        26, 30, 33, 34, 38, 39, 42, 44, 45, 52, 55, 60, 66, 82, 88, 164,
+    ] {
+        let logo = scaled_logo(icon.clone(), size).to_rgba8().unwrap();
+        let n = size as usize;
+        assert_eq!((logo.width(), logo.height()), (size as u32, size as u32));
+        let pixels = logo.as_slice();
+        for i in [0, n - 1, n * (n - 1), n * n - 1] {
+            assert_eq!(pixels[i].a, 0, "corner at {size}px");
+        }
+        assert!(pixels[n / 2].r > pixels[n * 2 + n / 2].r, "rim at {size}px");
+        assert_eq!(pixels[n / 2 * (n + 1)].a, 255);
+    }
 }
 
 #[test]

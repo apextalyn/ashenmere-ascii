@@ -9,7 +9,7 @@ __pycache__/
 /*.zip
 /*.log
 
-# Local registry and verification data from the matching source ZIP
+# Added only to the release tag's source tree
 /vendor/
 /.cargo/config.toml
 /SOURCE-SHA256SUMS.txt

@@ -62,7 +62,7 @@ def collect(dirs: dict[str, Path]) -> dict[str, bytes]:
     root = Path(__file__).parent
 
     def append(stem, name, data):
-        key = f"licenses/crates/{stem}/{name}"
+        key = f"crates/{stem}/{name}"
         if not data.strip() or key in result:
             raise ValueError(f"Bad nested notice: {key}")
         result[key] = data
@@ -101,7 +101,7 @@ def collect(dirs: dict[str, Path]) -> dict[str, bytes]:
         text = b"".join(data[start-1:end])
         if len(data) < end or marker.encode() not in text:
             raise ValueError(f"Review the notice in {item}")
-        key = f"licenses/crates/{stem}/embedded-notices.txt"
+        key = f"crates/{stem}/embedded-notices.txt"
         result[key] = result.get(key, b"") + f"{path} (lines {start}-{end})\n\n".encode() + text + b"\n"
 
     chromium = external("crate-chromium.txt")

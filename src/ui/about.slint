@@ -1,35 +1,83 @@
 // SPDX-FileCopyrightText: 2026 apextalyn
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { TextEdit } from "std-widgets.slint";
-import { Caption, Choice, Label, Rule } from "controls.slint";
+import { LineEdit, StandardListView, TextEdit } from "std-widgets.slint";
+import { Caption, Choice, Label, Logo, Rule } from "controls.slint";
+
+export global LicenseBook {
+    callback open() -> string;
+    pure callback components(string) -> [StandardListViewItem];
+    pure callback content(string) -> string;
+}
+
+component Components inherits HorizontalLayout {
+    spacing: 12px;
+    private property <string> current: list.current-item >= 0 && list.current-item < list.model.length
+        ? list.model[list.current-item].text : "";
+    VerticalLayout {
+        width: min(250px, root.width * 0.34); spacing: 8px;
+        search := LineEdit {
+            placeholder-text: "Filter components";
+            accessible-label: "Filter components";
+            height: 32px;
+            init => { self.focus(); }
+            accepted(_) => { if list.model.length > 0 { list.focus(); } }
+        }
+        list := StandardListView {
+            accessible-label: "Components";
+            model: LicenseBook.components(search.text);
+            changed model => {
+                self.content-y = 0px;
+                self.current-item = -1;
+                self.set-current-item(0);
+            }
+            init => { self.set-current-item(0); }
+        }
+    }
+    VerticalLayout {
+        spacing: 8px; horizontal-stretch: 1;
+        Label {
+            height: 32px; font-size: 15px; font-weight: 600; color: #f1c697;
+            text: list.model.length == 0 ? "No matching components" : root.current;
+        }
+        TextEdit {
+            text: root.current == "" ? "" : LicenseBook.content(root.current);
+            changed text => { self.content-y = 0px; }
+            read-only: true; wrap: word-wrap; font-size: 14px;
+            accessible-label: "Component notices";
+        }
+    }
+}
 
 export component About inherits FocusScope {
-    in property <image> logo;
     in property <string> version;
     callback document(bool) -> string;
-    callback open-licenses() -> string;
     callback dismiss();
     private property <string> warning;
     private property <string> page;
     private property <bool> license;
+    private property <bool> browsing;
+    private property <bool> home: !root.browsing && root.page == "";
     focus-on-tab-navigation: false;
     init => { gpl.focus(); }
 
     function back() {
         root.page = "";
-        if root.license { gpl.focus(); } else { notices.focus(); }
+        if root.browsing {
+            root.browsing = false;
+            components.focus();
+        } else if root.license { gpl.focus(); } else { notices.focus(); }
     }
     capture-key-pressed(event) => {
         if event.text != Key.Escape { return reject; }
         if !event.repeat {
-            if root.page == "" { root.dismiss(); } else { root.back(); }
+            if root.home { root.dismiss(); } else { root.back(); }
         }
         accept
     }
 
     Rectangle {
-        visible: root.page == "";
+        visible: root.home;
         width: min(546px, root.width - 24px);
         height: layout.preferred-height;
         background: #18181b;
@@ -40,7 +88,7 @@ export component About inherits FocusScope {
             padding: 22px; spacing: 15px;
             HorizontalLayout {
                 spacing: 12px;
-                Image { width: 44px; height: 44px; source: root.logo; accessible-role: none; }
+                Logo { size: 44px; }
                 VerticalLayout {
                     Label { text: "Ashenmere ASCII"; font-weight: 600; font-size: 19px; }
                     Caption { text: "Copyright © 2026 apextalyn"; }
@@ -69,29 +117,33 @@ export component About inherits FocusScope {
                     label: "Notices"; width: 88px;
                     activated => { root.license = false; root.page = root.document(false); }
                 }
-                Choice {
-                    label: "Licenses folder"; width: 132px;
-                    accessible-description: "Open third-party licenses in File Explorer";
-                    activated => { root.warning = root.open-licenses(); }
+                components := Choice {
+                    label: "Components"; width: 116px;
+                    accessible-description: "Read licenses and notices by component";
+                    activated => {
+                        root.warning = LicenseBook.open();
+                        root.browsing = root.warning == "";
+                    }
                 }
                 Rectangle { horizontal-stretch: 1; }
                 Choice { label: "Close"; width: 84px; selected: true; activated => { root.dismiss(); } }
             }
         }
     }
-    if root.page != "": VerticalLayout {
-        width: min(820px, root.width); height: root.height;
+    if !root.home: VerticalLayout {
+        width: min(root.browsing ? 1040px : 820px, root.width); height: root.height;
         padding: 16px; spacing: 12px;
         HorizontalLayout {
             spacing: 14px;
             Choice { label: "Back"; width: 78px; activated => { root.back(); } }
             Label {
-                text: root.license ? "GNU General Public License v3" : "Notices and credits";
+                text: root.browsing ? "Component licenses" : root.license ? "GNU General Public License v3" : "Notices and credits";
                 font-weight: 600; font-size: 16px; horizontal-stretch: 1;
             }
             Choice { label: "Close"; width: 84px; activated => { root.dismiss(); } }
         }
-        TextEdit {
+        if root.browsing: Components {}
+        if !root.browsing: TextEdit {
             text: root.page;
             read-only: true;
             wrap: word-wrap;

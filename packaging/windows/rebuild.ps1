@@ -8,11 +8,8 @@ $root = (Resolve-Path -LiteralPath "$PSScriptRoot\..\..").Path
 Set-Location -LiteralPath $root
 if (Test-Path -LiteralPath '.runtime\kit') {throw 'Extract the source archive into a fresh folder.'}
 if (!(Test-Path -LiteralPath 'vendor\registry\index')) {throw 'Missing the local Cargo registry.'}
-foreach ($line in Get-Content -LiteralPath 'SOURCE-SHA256SUMS.txt' -Encoding UTF8) {
-    $expected,$file = $line -split '  ',2
-    if ($expected -notmatch '^[a-f0-9]{64}$' -or [IO.Path]::IsPathRooted($file) -or $file.Contains('..') -or
-        (Get-FileHash -LiteralPath $file).Hash -ne $expected) {throw "Source verification failed for $file"}
-}
+python -B -m tools.run_capped --gib 8 --seconds 180 -- python -B packaging/windows/source.py --verify
+if ($LASTEXITCODE) {throw 'Source verification failed.'}
 $downloads = New-Item -ItemType Directory -Path '.runtime\kit\downloads'
 $env:CARGO_NET_OFFLINE='true'
 $env:PYTHONDONTWRITEBYTECODE='1'
@@ -33,7 +30,11 @@ foreach ($line in Get-Content "$PSScriptRoot\toolchain.lock","$PSScriptRoot\nati
 # Keep the bootstrap and build environments independent, just as on a developer machine.
 foreach ($step in 'prepare','build') {
     $options = @()
-    if ($step -eq 'build') { $options += '-Reproduce' }
+    if ($step -eq 'build') {
+        python -B -m tools.run_capped --gib 8 --seconds 180 -- python -B packaging/windows/source.py --check-config
+        if ($LASTEXITCODE) {throw 'Native configuration verification failed.'}
+        $options += '-Reproduce'
+    }
     pwsh -NoLogo -NoProfile -File "$PSScriptRoot\$step.ps1" @options
     if ($LASTEXITCODE) {throw "Failed to $step the Windows build"}
 }

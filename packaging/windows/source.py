@@ -1,15 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Package the source inputs for the Windows target. Run after the release checks."""
+"""Rehearse the GitHub release tree without touching the checkout, its index or refs."""
 from pathlib import Path
 import collections
 import difflib
 import tarfile
 import hashlib
 import json
+import os
+import stat
+import subprocess
+import sys
+import tempfile
 import tomllib
 import zipfile
 
-from verify import HOST, KIT, ROOT, VERSION, WIN, checked_inputs, digest, license_sources, need, packages, run
+from verify import EVIDENCE, HOST, KIT, PORTABLE, ROOT, VERSION, WIN, checked_inputs, digest, license_sources, need, packages, run
 
 NATIVE = {'ffmpeg', 'dav1d', 'freetype', 'nv-codec-headers', 'x264'}
 CARGO_CONFIG = b"""[source.crates-io]
@@ -38,7 +43,7 @@ def index_record(index, pkg):
     raise ValueError(f"Missing index entry for {name} {pkg['version']}")
 
 
-def sources():
+def project_files():
     for path in ('AGENTS.md', 'Cargo.toml', 'Cargo.lock', 'build.rs', 'rust-toolchain.toml',
                  'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md',
                  '.gitattributes', '.gitignore', 'deny.toml', 'PATENTS'):
@@ -52,11 +57,24 @@ def sources():
                  "Unexpected build output: "+file.name)
             yield file.relative_to(ROOT).as_posix(), file
 
+
+def sources():
+    yield from project_files()
     inputs = checked_inputs()
     for name in sorted(NATIVE):
         leaf=inputs[name]["url"].split("/")[-1]
         yield "vendor/native/"+leaf, KIT/'downloads'/leaf
-    # Keep the effective settings for comparison. The build always regenerates them.
+    for line in (WIN/'sources.lock').read_text('utf8').splitlines():
+        _, sha, url = line.split()
+        name = url.split('/')[-1]
+        path = KIT/'downloads'/name
+        need(digest(path) == sha, "Bad source archive: "+name)
+        yield 'vendor/sources/'+name, path
+    yield from configuration(inputs)
+    yield from registry()
+
+
+def configuration(inputs):
     for name in ('media/ffmpeg-9.0.2/config.h','media/ffmpeg-9.0.2/config.asm',
                  'media/ffmpeg-9.0.2/config_components.h','media/dav-build/config.h',
                  'media/dav-build/config.asm','media/sdk/include/x264_config.h',
@@ -73,13 +91,9 @@ def sources():
                             'LOAD_LIBRARY_SEARCH_SYSTEM32') == after, 'Review FFmpeg driver loading edit')
     diff = difflib.unified_diff(before.splitlines(True),after.splitlines(True),'a/'+path,'b/'+path)
     yield 'vendor/config/ffmpeg.patch', ''.join(diff).encode()
-    for line in (WIN/'sources.lock').read_text('utf8').splitlines():
-        _, sha, url = line.split()
-        name = url.split('/')[-1]
-        path = KIT/'downloads'/name
-        need(digest(path) == sha, "Bad source archive: "+name)
-        yield 'vendor/sources/'+name, path
 
+
+def registry():
     graph = json.loads(run('cargo','metadata','--format-version','1','--frozen','--filter-platform',HOST))
     release = packages('normal,build')
     test = packages('normal,build,dev')
@@ -123,28 +137,113 @@ def sources():
     yield '.cargo/config.toml', CARGO_CONFIG
 
 
+MANIFEST = "SOURCE-SHA256SUMS.txt"
+
+
+def inventory(hashes):
+    return "".join(f"{h}  {n}\n" for n, h in sorted(hashes.items())).encode()
+
+
+def verify_checkout():
+    # Compare the entire extracted tree, including dot directories, before Cargo runs.
+    hashes = {}
+    for directory, dirs, names in ROOT.walk():
+        if directory == ROOT:
+            dirs[:] = [d for d in dirs if d not in (".git", ".runtime")]
+            names = [name for name in names if name not in (".git", MANIFEST)]
+        for name in dirs + names:
+            file = directory / name
+            need(not file.is_symlink() and not file.is_junction(), f"Unexpected link: {file}")
+            if file.is_file():
+                hashes[file.relative_to(ROOT).as_posix()] = digest(file)
+    need((ROOT / MANIFEST).read_bytes() == inventory(hashes), "Source inventory mismatch")
+    need((ROOT / ".cargo/config.toml").read_bytes() == CARGO_CONFIG, "Unexpected Cargo configuration")
+    print(len(hashes), "source files verified")
+
+
+def check_archive(archive, hashes):
+    # GitHub can change the compression and root name without changing a file.
+    if archive.suffix == ".zip":
+        with zipfile.ZipFile(archive) as z:
+            need(not any(stat.S_ISLNK(i.external_attr >> 16) for i in z.infolist()), "Unexpected link in ZIP")
+            items = [(i.filename, hashlib.file_digest(z.open(i), "sha256").hexdigest())
+                     for i in z.infolist() if not i.is_dir()]
+    else:
+        with tarfile.open(archive, "r:gz") as tar:
+            need(all(i.isfile() or i.isdir() for i in tar), "Unexpected entry in tarball")
+            items = [(i.name, hashlib.file_digest(tar.extractfile(i), "sha256").hexdigest())
+                     for i in tar if i.isfile()]
+    need(items, "Empty source archive")
+    prefix = items[0][0].partition("/")[0]
+    need(prefix not in ("", ".", "..") and len(items) == len(hashes) and
+         dict(items) == {prefix + "/" + key: sha for key, sha in hashes.items()},
+         "Source mismatch in " + archive.name)
+    print(archive.name, archive.stat().st_size, "bytes,", len(items), "verified files")
+
+
+def check_archives(folder, hashes):
+    # Use an isolated, uncommitted index to exercise the same export rules as a tag.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=folder, env=env, timeout=120).decode().strip()
+
+    git("init", "--quiet")
+    git("add", "--force", "--all")
+    tree = git("write-tree")
+    prefix = f"ashenmere-ascii-{VERSION}/"
+    for fmt in ("zip", "tar.gz"):
+        archive = folder / ("tag." + fmt)
+        git("archive", "--format=" + fmt, "--prefix=" + prefix, "-o", archive.name, tree)
+        check_archive(archive, hashes)
+    # Local rehearsal input for the offline rebuild and the detached release worktree.
+    (folder / "tag.tar.gz").replace(EVIDENCE / "tag.tar.gz")
+    (EVIDENCE / "release-tree.txt").write_text(tree + "\n", encoding="ascii")
+    print("Release tree", tree)
+
+
 def package():
-    out = ROOT/'dist'/f'ashenmere-ascii_{VERSION}_source.zip'
-    draft = out.with_suffix('.tmp')
     hashes = {}
     seen = set()
-    def add(name, data):
-        need(name.casefold() not in seen and not Path(name).anchor and '..' not in Path(name).parts,
-             'Duplicate or unsafe path: '+name)
-        seen.add(name.casefold())
-        entry=zipfile.ZipInfo(name,(2000,1,1,0,0,0))
-        z.writestr(entry,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=6)
-        hashes[name]=hashlib.sha256(data).hexdigest()
-    with zipfile.ZipFile(draft, 'w') as z:
+    with tempfile.TemporaryDirectory(dir=ROOT/".runtime") as tmp:
+        folder = Path(tmp)
         for name, item in sources():
-            add(name,item.read_bytes() if isinstance(item,Path) else item)
-        add("SOURCE-SHA256SUMS.txt", ''.join(f"{h}  {n}\n" for n,h in sorted(hashes.items())).encode())
-    with zipfile.ZipFile(draft) as z:
-        need(len(z.namelist()) == len(hashes) and all(hashlib.sha256(z.read(n)).hexdigest()==h for n,h in hashes.items()),
-             'Invalid source archive')
-    draft.replace(out)
-    print(out.name,out.stat().st_size,digest(out),len(hashes),'files')
+            need(name.casefold() not in seen and not Path(name).anchor and '..' not in Path(name).parts,
+                 "Duplicate or unsafe path: " + name)
+            seen.add(name.casefold())
+            data = item.read_bytes() if isinstance(item, Path) else item
+            need(len(data) < 100 * 1024**2, "File exceeds GitHub's Git limit: " + name)
+            target = folder / name
+            target.parent.mkdir(exist_ok=True, parents=True)
+            target.write_bytes(data)
+            hashes[name] = hashlib.sha256(data).hexdigest()
+        manifest = folder / MANIFEST
+        manifest.write_bytes(inventory(hashes))
+        hashes[MANIFEST] = digest(manifest)
+        check_archives(folder, hashes)
+        manifest.replace(EVIDENCE / MANIFEST)
+        print(MANIFEST, hashes[MANIFEST])
 
 
-if __name__ == '__main__':
-    package()
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--verify"]:
+        verify_checkout()
+    elif sys.argv[1:] == ["--check-config"]:
+        for name, data in configuration(checked_inputs()):
+            need((ROOT / name).read_bytes() == data, "Rebuild differs from " + name)
+        print("Native configurations and FFmpeg patch match.")
+    elif sys.argv[1:2] == ["--check-archives"] and len(sys.argv) == 4:
+        inventory_file = EVIDENCE / MANIFEST
+        with zipfile.ZipFile(PORTABLE) as portable:
+            marker = f"SHA-256 of {MANIFEST}: {digest(inventory_file)}".encode()
+            need(marker in portable.read("LICENSES.txt").splitlines()[:3], "Portable and source inventory differ")
+        records = inventory_file.read_text("utf8").splitlines()
+        hashes = {name: sha for sha, name in (line.split("  ", 1) for line in records)}
+        hashes[MANIFEST] = digest(inventory_file)
+        first, second = map(Path, sys.argv[2:])
+        need(first.suffix == ".zip" and second.name.endswith(".tar.gz"), "Provide both GitHub formats")
+        check_archive(first, hashes)
+        check_archive(second, hashes)
+    else:
+        need(len(sys.argv) == 1, "Usage: source.py [--verify | --check-config | --check-archives ZIP TAR.GZ]")
+        package()

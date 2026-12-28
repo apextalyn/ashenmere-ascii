@@ -109,7 +109,7 @@ def collect(kit: Path) -> dict[str, bytes]:
         prefix = Path(z.filename).stem + "/x86_64-w64-mingw32/share/mingw32/"
         data = z.read(prefix + "COPYING.MinGW-w64-runtime.txt")
         require(b"MinGW-w64 runtime licensing" in data and b"binary form" in data, "MinGW-w64")
-        result["licenses/mingw/runtime.txt"] = data
+        result["mingw/runtime.txt"] = data
 
     ft = sources(checked("freetype"), re.compile(
         r"include/freetype/internal/fthash\.h|src/(?:base/fthash\.c|gzip/zlib\.h|"
@@ -123,22 +123,22 @@ def collect(kit: Path) -> dict[str, bytes]:
                 selected[path] = marker
                 break
     require(len(selected) == 43, "FreeType auxiliary files")
-    result["licenses/FreeType-other.txt"] = (notices(ft, selected) + "\n").encode()
+    result["FreeType-other.txt"] = (notices(ft, selected) + "\n").encode()
 
     dav = sources(checked("dav1d"), re.compile(
         r"COPYING|src/ext/x86/x86inc\.asm|(?:src/(?:x86/|win32/)?|include/(?:common|dav1d)/)[^/]+\.(?:c|h|asm)"
     ).fullmatch)
-    result["licenses/dav1d-authors.txt"] = (dav1d_authors(dav) + "\n").encode()
+    result["dav1d-authors.txt"] = (dav1d_authors(dav) + "\n").encode()
     x264 = sources(checked("x264"), lambda p: p in ("x264.h", "common/x86/x86inc.asm"))
     ff = sources(checked("ffmpeg"), lambda p: p in FFMPEG or p == "libavutil/x86/x86inc.asm")
-    result["licenses/x264/header.txt"] = (notices(x264, {"x264.h": "any later version"}) + "\n").encode()
+    result["x264/header.txt"] = (notices(x264, {"x264.h": "any later version"}) + "\n").encode()
     credits = [notices(ff, FFMPEG)]
     for name, (url, digest) in EXTERNAL.items():
         data = (HERE / "notices" / name).read_bytes()
         require(re.fullmatch(r"https://github\.com/[^/]+/[^/]+/blob/[0-9a-f]{40}/\S+", url), name)
         require(sha256(data).hexdigest() == digest, name)
         credits.append(url + "\n" + data.decode("utf-8").strip())
-    result["licenses/ffmpeg/extra.txt"] = ("\n\n".join(credits) + "\n").encode()
+    result["ffmpeg/extra.txt"] = ("\n\n".join(credits) + "\n").encode()
 
     # x264's ISC macro header also occurs in FFmpeg and dav1d with earlier dates.
     isc = {}
@@ -148,7 +148,7 @@ def collect(kit: Path) -> dict[str, bytes]:
         header = entry.partition("\n\n")[0]
         require("Permission to use, copy" in header and "PERFORMANCE OF THIS SOFTWARE." in header, name)
         isc.setdefault(header, []).append(name)
-    result["licenses/x86inc.txt"] = "".join(
+    result["x86inc.txt"] = "".join(
         ", ".join(names) + "\n" + block + "\n\n" for block, names in isc.items()
     ).encode()
     return result

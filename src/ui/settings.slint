@@ -37,13 +37,17 @@ export component SettingsPanel inherits Rectangle {
     callback export-media();
 
     background: #18181b;
-    border-radius: 9px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: #302f31;
     VerticalLayout {
         padding: root.compact ? 8px : 12px;
+        padding-top: 8px;
         spacing: root.compact ? 5px : 9px;
         HorizontalLayout {
             spacing: 4px;
             Choice {
+                width: (parent.width - parent.spacing) / 2;
                 label: "Appearance"; quiet: true; checkable: true;
                 selected: !root.output;
                 activated => { root.output = false; appearance.content-y = 0px; if root.editable { characters.focus(); } }
@@ -66,7 +70,7 @@ export component SettingsPanel inherits Rectangle {
                     x: 0px; y: 0px;
                     width: appearance.visible-width - 8px;
                     height: self.preferred-height;
-                    spacing: 6px;
+                    spacing: root.compact ? 6px : 7px;
                     alignment: start;
                     Section { text: "GRID"; }
                     characters := Select {
@@ -188,14 +192,18 @@ export component SettingsPanel inherits Rectangle {
                     x: 0px; y: 0px;
                     width: output-area.visible-width - 8px;
                     height: self.preferred-height;
-                    spacing: 4px;
+                    spacing: 6px;
                     alignment: start;
                     canvas := Select {
+                        // Keep the project preset name independent of the narrower menu label.
+                        private property <string> portrait: "Portrait Full HD (1080 × 1920)";
+                        private property <string> portrait-label: "Portrait (1080 × 1920)";
                         label: "Canvas";
                         options: ["Auto (sharp)", "Original size", "Square (720 × 720)", "HD (1280 × 720)",
-                                  "Full HD (1920 × 1080)", "Portrait Full HD (1080 × 1920)", "Custom"];
-                        enabled: root.editable; value: root.data.canvas;
-                        commit(v) => { root.edit(Setting.canvas, v); }
+                                  "Full HD (1920 × 1080)", self.portrait-label, "Custom"];
+                        enabled: root.editable;
+                        value: root.data.canvas == self.portrait ? self.portrait-label : root.data.canvas;
+                        commit(v) => { root.edit(Setting.canvas, v == self.portrait-label ? self.portrait : v); }
                     }
                     if root.data.canvas == "Custom": Field {
                         label: "Width (px)"; enabled: root.editable; value: root.data.width;
@@ -218,6 +226,7 @@ export component SettingsPanel inherits Rectangle {
                     }
                     format := Select {
                         visible: root.animated;
+                        height: root.animated ? 32px : 0px;
                         label: "Format"; options: root.formats;
                         enabled: root.editable && root.animated; value: root.data.format;
                         commit(v) => { root.edit(Setting.format, v); }
@@ -282,6 +291,7 @@ export component SettingsPanel inherits Rectangle {
         HorizontalLayout {
             spacing: 6px;
             Choice {
+                width: (parent.width - parent.spacing) / 2;
                 label: "Reset settings"; accessible-description: "Ctrl+R";
                 enabled: root.editable;
                 activated => { root.reset(); }

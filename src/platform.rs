@@ -90,20 +90,6 @@ pub fn write_cancellable<T>(
     result
 }
 
-pub fn open_licenses() -> Result<(), &'static str> {
-    let exe = std::env::current_exe().map_err(|_| "Cannot locate the application folder.")?;
-    let folder = exe.with_file_name("licenses");
-    if !folder.is_dir() {
-        return Err("The licenses folder is missing. Extract the entire portable ZIP.");
-    }
-    let windows = std::env::var_os("WINDIR").ok_or("Cannot locate Windows.")?;
-    std::process::Command::new(Path::new(&windows).join("explorer.exe"))
-        .arg(folder)
-        .spawn()
-        .map(|_| ())
-        .map_err(|_| "Cannot open File Explorer. See the licenses folder next to the app.")
-}
-
 pub fn font() -> Result<PathBuf, String> {
     let path = PathBuf::from(std::env::var_os("WINDIR").ok_or("Missing Windows directory.")?)
         .join("Fonts/consola.ttf");

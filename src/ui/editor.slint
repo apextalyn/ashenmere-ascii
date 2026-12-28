@@ -1,23 +1,57 @@
 // SPDX-FileCopyrightText: 2026 apextalyn
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { Slider, ScrollView, Palette } from "std-widgets.slint";
-import { Caption, Choice, Draft, Label, MenuChoice, Rule } from "controls.slint";
+import { ScrollView, Palette } from "std-widgets.slint";
+import { Artwork, Caption, Choice, Draft, Label, Logo, MenuChoice, Rule, Track, WindowButton } from "controls.slint";
 import { SettingsPanel, Setting, Values } from "settings.slint";
 import { CropEditor, Bounds } from "crop.slint";
-import { About } from "about.slint";
+import { About, LicenseBook } from "about.slint";
 import "../../assets/Inter.ttf";
-export { Bounds, Setting, Values }
+export { Artwork, Bounds, LicenseBook, Setting, Values }
+
+export enum TitleHit { client, caption, menu, maximize }
 
 export enum Command {
     open, open-project, save-project, save, copy, reset, full-source, cancel,
     original, ascii, compare, crop, clear-crop, play, restart, monitor, exit
 }
 
+component EmptyCanvas inherits Rectangle {
+    in property <bool> moving;
+    in property <bool> hovering;
+    private property <int> frame;
+    private property <int> pixels: round(min(self.width * 0.92, (self.height - 52px) * 2.1, 1420px) / 1phx);
+    private property <image> sky: Artwork.landscape(root.pixels, false, 0);
+    private property <image> lake: Artwork.landscape(root.pixels, true, root.frame);
+    Timer {
+        interval: 50ms;
+        running: root.moving && root.sky.width > 0;
+        triggered => { root.frame = mod(root.frame + 1, 360); }
+    }
+    Rectangle {
+        height: (root.sky.height + root.lake.height) * 1phx + (root.height < 270px ? 28px : 46px);
+        Image {
+            y: 0px;
+            width: self.source.width * 1phx; height: self.source.height * 1phx;
+            source: root.sky; accessible-role: none;
+        }
+        Image {
+            y: root.sky.height * 1phx;
+            width: self.source.width * 1phx; height: self.source.height * 1phx;
+            source: root.lake; accessible-role: none;
+        }
+        Label {
+            y: parent.height - self.height;
+            color: root.hovering ? #f1c697 : #b4aea5;
+            text: root.hovering ? "Drop to open" : "Drop media here or press Ctrl+O";
+            horizontal-alignment: center;
+        }
+    }
+}
+
 component Preview inherits Rectangle {
     in property <image> frame;
-    in property <image> logo;
-    in property <bool> short;
+    in property <bool> moving;
     in property <bool> loaded;
     in property <bool> opening;
     in property <bool> compare;
@@ -63,31 +97,22 @@ component Preview inherits Rectangle {
             background: #e6e1da80;
         }
     }
-    if !root.loaded: VerticalLayout {
-        width: parent.width; height: parent.height;
-        alignment: center; spacing: 10px;
-        HorizontalLayout {
-            alignment: center;
-            Image { width: root.short ? 42px : 82px; height: self.width; source: root.logo; accessible-role: none; }
-        }
-        Label {
-            text: root.opening ? "Opening media…" : root.hovering ? "Drop to open" : "Open media to begin";
-            font-size: 19px; font-weight: 600; horizontal-alignment: center;
-        }
-        Caption {
-            text: root.opening ? "" : "Drop an image or video, or press Ctrl+O";
-            horizontal-alignment: center;
-        }
+    if !root.loaded && !root.opening: EmptyCanvas {
+        moving: root.moving;
+        hovering: root.hovering;
     }
 }
 
-component PositionSlider inherits Slider {
+component PositionSlider inherits Track {
     in property <float> actual;
     value: actual;
     changed actual => { self.value = self.actual; }
 }
 
 export component Editor inherits Window {
+    in property <bool> custom-frame: true;
+    in property <bool> max-hover;
+    in property <bool> motion-allowed: true;
     in property <string> caption;
     in property <string> filename;
     in property <string> info;
@@ -121,10 +146,13 @@ export component Editor inherits Window {
     in property <string> version;
     out property <bool> showing-about;
     callback document(bool) -> string;
-    callback open-licenses() -> string;
 
     private property <bool> compact: self.width < 950px;
+    private property <bool> narrow: self.width < 760px;
     private property <bool> short: root.height < 500px;
+    private property <bool> modal: root.cropping || root.ask-close || root.showing-about;
+    private property <length> bar-height: root.short ? 46px : 56px;
+    private property <length> system-width: !root.custom-frame ? 0px : root.narrow ? 114px : 138px;
     private property <length> margin: root.short ? 6px : root.compact ? 10px : 16px;
     private property <length> side: root.compact ? 298px : 350px;
     private property <bool> editable: self.loaded && !self.busy && !self.opening;
@@ -135,7 +163,8 @@ export component Editor inherits Window {
     callback apply-crop(Bounds);
 
     title: caption;
-    icon: @image-url("../../assets/ashenmere.png");
+    icon: Artwork.icon;
+    no-frame: root.custom-frame;
     background: #0e0e10;
     preferred-width: 1190px;
     preferred-height: 790px;
@@ -145,6 +174,26 @@ export component Editor inherits Window {
     default-font-size: 13px;
     forward-focus: surface;
     init => { Palette.color-scheme = ColorScheme.dark; }
+
+    // Use the rendered control bounds, including fractional scale and compact layouts.
+    public pure function title-hit(px: int, py: int) -> TitleHit {
+        let x = px * 1phx;
+        let y = py * 1phx;
+        if y >= root.bar-height { return TitleHit.client; }
+        if x >= system.x {
+            if y < system.height && x >= maximize.absolute-position.x && x < maximize.absolute-position.x + maximize.width {
+                return TitleHit.maximize;
+            }
+            return TitleHit.client;
+        }
+        if x < brand.x + mark.width { return TitleHit.menu; }
+        if !root.modal && y >= actions.y && y < actions.y + actions.height &&
+            ((x >= actions.x && x < actions.x + open-media.width) ||
+             (x >= open-project.absolute-position.x && x < actions.x + actions.width)) {
+            return TitleHit.client;
+        }
+        return TitleHit.caption;
+    }
 
     function view(index: int) {
         root.dispatch(index == 0 ? Command.original : index == 1 ? Command.ascii : Command.compare);
@@ -162,10 +211,31 @@ export component Editor inherits Window {
         surface.focus();
     }
 
+    Rectangle {
+        y: 0px; height: root.bar-height; background: #171719;
+        Rule { y: parent.height - self.height; }
+    }
+    brand := HorizontalLayout {
+        x: max(10px, root.margin); y: 0px; height: root.bar-height;
+        width: self.preferred-width; spacing: root.narrow ? 7px : 10px;
+        mark := Logo { size: root.narrow ? 26px : 30px; cross-axis-self-alignment: center; }
+        HorizontalLayout {
+            spacing: 5px;
+            Label {
+                text: "Ashenmere"; accessible-label: "Ashenmere ASCII";
+                font-weight: 600; font-size: root.narrow ? 13px : 16px;
+            }
+            Label {
+                text: "ASCII"; accessible-role: none; accessible-label: ""; color: #f1c697;
+                font-weight: 600; font-size: root.narrow ? 13px : 16px;
+            }
+        }
+    }
     surface := FocusScope {
-        visible: !root.cropping && !root.ask-close && !root.showing-about;
+        focus-on-click: !root.modal;
         focus-on-tab-navigation: false;
         capture-key-pressed(event) => {
+            if root.modal { return reject; }
             if event.text == Key.F1 && about.enabled && !event.repeat {
                 root.showing-about = true;
                 return accept;
@@ -207,60 +277,66 @@ export component Editor inherits Window {
             accept
         }
         key-pressed(event) => {
-            if !event.modifiers.control || !root.editable { return reject; }
+            if root.modal || !event.modifiers.control || !root.editable { return reject; }
             if event.text == Key.RightArrow { root.step-brightness(1); return accept; }
             if event.text == Key.LeftArrow { root.step-brightness(-1); return accept; }
             reject
         }
 
-        VerticalLayout {
-            x: 0px; y: 0px;
-            width: root.width; height: root.height;
-            padding: root.margin; spacing: root.short ? 4px : 10px;
-            HorizontalLayout {
-                height: 38px; spacing: root.compact ? 7px : 11px;
-                Image { width: 34px; height: 34px; source: root.icon; accessible-role: none; }
+        actions := HorizontalLayout {
+            visible: !root.modal;
+            x: brand.x + brand.width + (root.compact ? 12px : 22px);
+            y: (root.bar-height - self.height) / 2;
+            width: system.x - self.x - (root.compact ? 7px : 14px);
+            height: root.short ? 30px : 34px; spacing: root.compact ? 5px : 8px;
+            open-media := Choice {
+                width: root.narrow ? 60px : 106px;
+                label: root.narrow ? "Open" : "Open media"; accessible-label: "Open media";
+                accessible-description: "Ctrl+O";
+                enabled: !root.busy && !root.opening;
+                selected: !root.loaded; primary: !root.loaded;
+                activated => { root.dispatch(Command.open); }
+            }
+            Rectangle {
+                horizontal-stretch: 1;
                 if !root.compact: VerticalLayout {
-                    width: 139px;
-                    Label { text: "ASHENMERE"; accessible-label: "Ashenmere ASCII"; letter-spacing: 3px; font-size: 14px; font-weight: 600; }
-                    Text { text: "ASCII"; accessible-role: none; color: #b4aea5; vertical-alignment: center; letter-spacing: 2px; font-size: 10px; }
-                }
-                Choice {
-                    width: 108px; label: "Open media"; accessible-description: "Ctrl+O";
-                    enabled: !root.busy && !root.opening;
-                    selected: !root.loaded; primary: !root.loaded;
-                    activated => { root.dispatch(Command.open); }
-                }
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    Label { text: root.filename; font-size: 14px; }
+                    padding-left: 6px;
+                    Label { text: root.filename; font-weight: 500; }
                     Caption { text: root.info; }
                 }
-                Choice {
-                    width: 106px; label: "Open project"; accessible-description: "Ctrl+Shift+O";
-                    enabled: !root.busy && !root.opening;
-                    activated => { root.dispatch(Command.open-project); }
-                }
-                Choice {
-                    width: 102px; label: "Save project"; accessible-description: "Ctrl+S";
-                    enabled: root.editable && root.valid && !Draft.pending;
-                    activated => { root.dispatch(Command.save-project); }
-                }
-                about := Choice {
-                    width: 126px; label: "About / Licenses"; accessible-description: "F1";
-                    enabled: !root.busy && !root.opening;
-                    quiet: true;
-                    activated => { root.showing-about = true; }
-                }
             }
-            Rule {}
+            open-project := Choice {
+                width: root.compact ? 96px : 106px; label: "Open project"; accessible-description: "Ctrl+Shift+O";
+                enabled: !root.busy && !root.opening;
+                activated => { root.dispatch(Command.open-project); }
+            }
+            Choice {
+                width: root.compact ? 92px : 102px; label: "Save project"; accessible-description: "Ctrl+S";
+                enabled: root.editable && root.valid && !Draft.pending;
+                activated => { root.dispatch(Command.save-project); }
+            }
+            about := Choice {
+                width: root.compact ? 56px : 126px; label: root.compact ? "About" : "About / Licenses";
+                accessible-label: "About / Licenses"; accessible-description: "F1";
+                enabled: !root.busy && !root.opening;
+                quiet: true;
+                activated => { root.showing-about = true; }
+            }
+        }
+        VerticalLayout {
+            visible: !root.modal;
+            x: 0px; y: root.bar-height;
+            width: root.width; height: root.height - root.bar-height;
+            padding: root.margin; padding-top: root.short ? 4px : 12px;
+            padding-bottom: root.short ? 4px : 10px; spacing: root.short ? 4px : 10px;
             HorizontalLayout {
                 spacing: 12px;
                 vertical-stretch: 1;
                 VerticalLayout {
                     spacing: root.short ? 4px : 8px;
+                    padding-top: !root.loaded || root.short ? 0px : 8px;
                     width: parent.width - root.side - 12px;
-                    HorizontalLayout {
+                    if root.loaded: HorizontalLayout {
                         alignment: center; spacing: 4px; height: 34px;
                         for title[i] in ["Original", "ASCII", "Compare"]: Choice {
                             label: title;
@@ -274,8 +350,7 @@ export component Editor inherits Window {
                     Preview {
                         vertical-stretch: 1;
                         frame: root.preview;
-                        logo: root.icon;
-                        short: root.short;
+                        moving: root.motion-allowed && !root.minimized && !root.modal;
                         loaded: root.loaded;
                         compare: root.mode == 2;
                         opening: root.opening;
@@ -304,7 +379,7 @@ export component Editor inherits Window {
                             activated => { root.dispatch(Command.monitor); }
                         }
                         seek := PositionSlider {
-                            accessible-label: "Playback position in seconds";
+                            label: "Playback position in seconds";
                             enabled: root.editable && root.duration > 0;
                             maximum: max(0.001, root.duration);
                             step: 0.001;
@@ -318,9 +393,11 @@ export component Editor inherits Window {
                         }
                     }
                     if root.animated && root.compact: Caption {
-                        text: root.clock + "   " + root.summary; wrap: word-wrap;
+                        text: root.clock + (root.narrow ? "\n" : "   ·   ") + root.summary;
+                        max-lines: 2;
+                        horizontal-alignment: center;
                     }
-                    HorizontalLayout {
+                    if root.loaded: HorizontalLayout {
                         spacing: 6px; height: 34px;
                         Caption {
                             text: root.animated && root.compact ? "" : root.summary;
@@ -348,6 +425,7 @@ export component Editor inherits Window {
                         Caption { text: root.opening ? "Opening…" : "Progress"; }
                         Rectangle {
                             height: 4px; background: #353437; border-radius: 2px;
+                            cross-axis-self-alignment: center;
                             horizontal-stretch: 1;
                             accessible-role: progress-indicator;
                             accessible-label: "Job progress";
@@ -387,6 +465,7 @@ export component Editor inherits Window {
             HorizontalLayout {
                 spacing: 15px;
                 if !root.compact: Caption { text: "Natural Calibrated"; }
+                if root.compact && root.loaded: Caption { text: root.filename; max-width: root.width * 0.35; }
                 Label {
                     text: Draft.pending ? "Enter to apply the edit  ·  Esc to undo" : root.status;
                     accessible-live-region: polite;
@@ -397,23 +476,50 @@ export component Editor inherits Window {
                 }
             }
         }
+        system := HorizontalLayout {
+            visible: root.custom-frame;
+            x: root.width - root.system-width; y: 0px;
+            width: root.system-width; height: root.bar-height - 1px;
+            WindowButton {
+                tab-stop: !root.modal;
+                accessible-label: "Minimize";
+                symbol: "M1 6.5 H11";
+                activated => { root.minimized = true; }
+            }
+            maximize := WindowButton {
+                tab-stop: !root.modal;
+                accessible-label: root.maximized ? "Restore" : "Maximize";
+                native-hover: root.max-hover;
+                symbol: root.maximized ? "M1.5 3.5 H8.5 V10.5 H1.5 Z M3.5 3.5 V1.5 H10.5 V8.5 H8.5" :
+                                         "M1.5 1.5 H10.5 V10.5 H1.5 Z";
+                activated => { root.maximized = !root.maximized; }
+            }
+            WindowButton {
+                tab-stop: !root.modal;
+                accessible-label: "Close window"; accessible-description: "Alt+F4";
+                close-button: true;
+                symbol: "M1 1 L11 11 M1 11 L11 1";
+                activated => { root.close(); }
+            }
+        }
     }
 
     if root.showing-about: About {
-        width: root.width; height: root.height;
-        logo: root.icon;
+        y: root.bar-height; width: root.width; height: root.height - self.y;
         version: root.version;
         document(license) => { return root.document(license); }
-        open-licenses => { return root.open-licenses(); }
         dismiss => { root.showing-about = false; about.focus(); }
     }
     if root.cropping: CropEditor {
+        y: root.bar-height; height: root.height - self.y;
         source: root.crop-source;
         initial: root.crop-bounds;
         apply(r) => { root.leave-dialog(); root.apply-crop(r); }
         cancel => { root.leave-dialog(); }
     }
-    if root.ask-close: Rectangle {
+    if root.ask-close: confirmation := Rectangle {
+        private property <bool> working: root.opening || root.busy;
+        y: root.bar-height; height: root.height - self.y;
         background: #0e0e10;
         init => { keep.focus(); }
         FocusScope {
@@ -427,15 +533,27 @@ export component Editor inherits Window {
                 border-width: 1px; border-color: #353437; border-radius: 10px;
                 VerticalLayout {
                     padding: 18px; spacing: 12px;
-                    Label { text: "Cancel the current job and exit?"; font-weight: 600; font-size: 18px; }
-                    Caption { text: "The active job will stop. Unfinished output will be discarded."; wrap: word-wrap; }
+                    Label {
+                        text: confirmation.working ? "Cancel the current job and exit?" : "Close Ashenmere ASCII?";
+                        font-weight: 600; font-size: 18px;
+                    }
+                    Caption {
+                        text: confirmation.working ? "The active job will stop. Unfinished output will be discarded." : root.status;
+                        wrap: word-wrap; max-lines: 3; accessible-live-region: polite;
+                    }
                     HorizontalLayout {
                         spacing: 8px;
-                        Choice { label: "Cancel job and exit"; activated => { root.dispatch(Command.exit); } }
+                        Choice {
+                            label: confirmation.working ? "Cancel job and exit" : "Exit";
+                            activated => { root.dispatch(Command.exit); }
+                        }
                         keep := Choice { label: "Keep working"; selected: true; activated => { root.leave-dialog(); } }
                     }
                 }
             }
         }
+    }
+    if root.custom-frame && !root.maximized: Rectangle {
+        border-width: 1phx; border-color: #3a383b;
     }
 }

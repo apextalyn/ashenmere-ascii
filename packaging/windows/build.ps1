@@ -19,8 +19,7 @@ Invoke-AshenCheck 90 @('cargo','fmt','--all','--','--check')
 Invoke-AshenCheck 1200 @('cargo','clippy','--all-targets','--release','--frozen','--','-D','warnings')
 Invoke-AshenCheck 1500 @('cargo','test','--release','--frozen','--','--nocapture')
 Invoke-AshenCheck 1500 @('cargo','build','--release','--frozen')
-Invoke-AshenCheck 180 @('python','-B','packaging/windows/verify.py','--package')
-Invoke-AshenCheck 180 @('python','-B','tools/check_portable.py')
 if (!$Reproduce) {
     Invoke-AshenCheck 180 @('python','-B','packaging/windows/source.py')
 }
+Invoke-AshenCheck 360 @('python','-B','packaging/windows/verify.py','--package')

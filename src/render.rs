@@ -4,8 +4,10 @@
 //! Natural renderer. A renderer owns its atlas and calibration across frames.
 mod atlas;
 mod gpu;
+mod landscape;
 use crate::profile;
 pub use gpu::Graphics;
+pub use landscape::Landscape;
 use std::sync::OnceLock;
 mod resample;
 mod tone;

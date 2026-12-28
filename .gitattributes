@@ -9,3 +9,5 @@ packaging/windows/prepare.ps1 -text
 packaging/windows/notices/** -text
 LICENSE -text
 tests/fixtures/** -text
+# The release tag adds verified archives and generated headers with original line endings.
+/vendor/** -text

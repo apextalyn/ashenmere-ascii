@@ -1,6 +1,6 @@
 [package]
 name = "ashenmere-ascii"
-version = "0.1.2"
+version = "0.1.3"
 description = "Turn images, animations and video into ASCII art on Windows."
 repository = "https://github.com/apextalyn/ashenmere-ascii"
 license = "GPL-3.0-or-later"
@@ -19,7 +19,7 @@ png = "0.18.1"
 slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "accessibility", "compat-1-2", "unstable-winit-030"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_Controls_Dialogs","Win32_UI_WindowsAndMessaging","Win32_System_Console","Win32_System_LibraryLoader","Win32_Foundation","Win32_Storage_FileSystem","Win32_System_DataExchange","Win32_System_Memory","Win32_System_Ole","Win32_Media_Audio","Win32_Media_Multimedia","Win32_UI_Input_KeyboardAndMouse"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_Controls_Dialogs","Win32_UI_WindowsAndMessaging","Win32_System_Console","Win32_System_LibraryLoader","Win32_Foundation","Win32_Storage_FileSystem","Win32_System_DataExchange","Win32_System_Memory","Win32_System_Ole","Win32_Media_Audio","Win32_Media_Multimedia","Win32_UI_Input_KeyboardAndMouse","Win32_Graphics_Gdi","Win32_UI_HiDpi","Win32_UI_Shell"] }
 
 [build-dependencies]
 cc = "1"

@@ -11,6 +11,10 @@ import tomllib
 import tarfile
 import zipfile
 
+import crate_notices
+import licenses
+import native_notices
+
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"]["version"]
 WIN = ROOT / "packaging/windows"
@@ -18,6 +22,7 @@ KIT = ROOT / ".runtime/kit"
 EVIDENCE = ROOT / ".runtime/evidence"
 HOST = "x86_64-pc-windows-gnullvm"
 TARGET = KIT / "target/release/ashenmere-ascii.exe"
+PORTABLE = ROOT / "dist" / f"ashenmere-ascii_{VERSION}_windows-x64.zip"
 
 
 def need(ok, message):
@@ -72,20 +77,20 @@ def native():
     need("#define LOAD_FLAGS LOAD_LIBRARY_SEARCH_SYSTEM32" in loader.read_text(),"Driver search path changed")
     headers = KIT/"media/sdk/include/ffnvcodec"
     with tarfile.open(KIT/"downloads"/inputs["nv-codec-headers"]["url"].split("/")[-1]) as archive:
-        notices=[]
+        notices={}
         for name in ("nvEncodeAPI.h","dynlink_cuda.h","dynlink_cuviddec.h","dynlink_nvcuvid.h","dynlink_loader.h"):
             f=headers/name
             src=archive.extractfile("nv-codec-headers-n13.0.19.0/include/ffnvcodec/"+name)
-            need(src and src.read()==f.read_bytes(),"Mismatched installed header "+name)
-            license_text=f.read_text(encoding="utf-8").split("*/",1)[0]+"*/"
-            need("Permission is hereby granted" in license_text,"Unexpected header terms")
-            notices.append(name+"\n"+license_text)
-    (EVIDENCE/"nv-codec-headers.txt").write_text("\n\n".join(notices)+"\n",encoding="utf-8")
+            data=f.read_bytes()
+            need(src and src.read()==data,"Mismatched installed header "+name)
+            text,end,_=data.partition(b"*/")
+            need(end and b"Permission is hereby granted" in text,"Unexpected header terms")
+            notices["nv-codec-headers/"+name]=text+end
     results = dict(inputs=inputs,nv_headers={p.name:digest(p) for p in sorted(headers.glob("*.h"))},
                    driver_loader=digest(loader), ffmpeg=[f for f in features if not f.endswith("_BSF")], freetype=".".join(version),
                    libraries={p.name:digest(p) for p in libs},
                    recipes={name:digest(WIN/name) for name in ("prepare.ps1","media.sh","environment.ps1")})
-    return results
+    return results, notices
 
 
 def license_sources():
@@ -187,79 +192,79 @@ def inspect(exe):
     return dict(imports=imports,bytes=len(data),sha256=digest(exe),ffmpeg=flags,shaders=shaders)
 
 
-def package(records, notices, dirs):
-    need("uiautomationcore.dll" in inspect(TARGET)["imports"],"Expected the accessible Windows build")
-    names = {"Ashenmere ASCII.exe":TARGET,"README.txt":WIN/"quickstart.txt","LICENSE":ROOT/"LICENSE",
-             "NOTICE.md":ROOT/"NOTICE.md","licenses/Inter-OFL.txt":ROOT/"assets/Inter-OFL.txt",
-             "licenses/nv-codec-headers.txt":EVIDENCE/"nv-codec-headers.txt",
-             "licenses/dav1d.txt":KIT/"media/dav1d-1.5.4/COPYING",
-             "licenses/FreeType-FTL.txt":KIT/"ftbuild/freetype-2.14.3/docs/FTL.TXT",
-             "licenses/LLVM.txt":KIT/"tool/native/llvm-mingw-20261202-ucrt-x86_64/LICENSE.TXT",
-             "licenses/Rust-library.html":KIT/"llvmrust/share/doc/rust/COPYRIGHT-library.html",
-             "licenses/crates.json":EVIDENCE/"slint-crates.json"}
+def materials(notices, dirs):
+    names = {"LICENSE":ROOT/"LICENSE",
+             "NOTICE.md":ROOT/"NOTICE.md","Inter-OFL.txt":ROOT/"assets/Inter-OFL.txt",
+             "dav1d.txt":KIT/"media/dav1d-1.5.4/COPYING",
+             "FreeType-FTL.txt":KIT/"ftbuild/freetype-2.14.3/docs/FTL.TXT",
+             "LLVM.txt":KIT/"tool/native/llvm-mingw-20261202-ucrt-x86_64/LICENSE.TXT",
+             "Rust-library.html":KIT/"llvmrust/share/doc/rust/COPYRIGHT-library.html"}
     for f in (KIT/"llvmrust/share/doc/rust/licenses").glob("*.txt"):
-        names["licenses/rust/"+f.name]=f
+        names["rust/"+f.name]=f
     ff=KIT/"media/ffmpeg-9.0.2"
     for f in [ff/"LICENSE.md",*sorted(ff.glob("COPYING*"))]:
-        names["licenses/ffmpeg/"+f.name]=f
+        names["ffmpeg/"+f.name]=f
     x264=next((KIT/"media").glob("x264-*"))
     for name in ("COPYING","AUTHORS"):
-        names["licenses/x264/"+name+".txt"]=x264/name
+        names["x264/"+name+".txt"]=x264/name
     for crate,f in notices:
-        name=f"licenses/crates/{crate}/{f.name}"
+        name=f"crates/{crate}/{f.name}"
         need(name not in names,"Conflicting notice: "+name)
         names[name]=f
-    import crate_notices
-    import native_notices
     extra=native_notices.collect(KIT)
     extra.update(crate_notices.collect(dirs))
     need(digest(WIN/"notices/CC-BY-4.0.txt")=="9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411","CC BY terms changed")
     for path in ["PATENTS", "packaging/windows/notices/CC-BY-4.0.txt"]:
-        extra["licenses/"+Path(path).name]=(ROOT/path).read_bytes()
+        extra[Path(path).name]=(ROOT/path).read_bytes()
     need(digest(ROOT/"PATENTS")=="661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61","AOM patent terms changed")
     need(set(extra).isdisjoint(names),"Conflicting additional notices")
     names.update(extra)
     need(len(names)==len({k.casefold() for k in names}),"Conflicting Windows paths")
-    need(len(records)>0 and sum(k.lower().endswith(".exe") for k in names)==1,"Bad payload")
-    out=ROOT/"dist"
-    out.mkdir(exist_ok=True)
-    need(names["README.txt"].read_text("utf8").startswith(f"Ashenmere ASCII {VERSION} |"),"Wrong quick start version")
-    file=out/f"ashenmere-ascii_{VERSION}_windows-x64.zip"
-    draft=out/"candidate.tmp"
+    return {name: v if isinstance(v, bytes) else v.read_bytes() for name, v in names.items()}
+
+
+def package(records, documents):
+    inventory = (ROOT if (ROOT/"vendor/registry").is_dir() else EVIDENCE) / "SOURCE-SHA256SUMS.txt"
+    text = licenses.combine(VERSION, digest(inventory), records, documents, EVIDENCE)
+    names = {"Ashenmere ASCII.exe":TARGET.read_bytes(), "LICENSES.txt":text}
+    draft=EVIDENCE/"candidate.tmp"
     hashes={}
     with zipfile.ZipFile(draft,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         def add(name,data):
             info=zipfile.ZipInfo(name,(2000,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(info,data,compresslevel=9)
-        for key,path in sorted(names.items()):
-            data=path if isinstance(path,bytes) else path.read_bytes()
+        for key,data in names.items():
             add(key,data)
             hashes[key]=hashlib.sha256(data).hexdigest()
     with zipfile.ZipFile(draft) as z:
         need(z.namelist()==sorted(names) and z.testzip() is None and
              all(hashlib.sha256(z.read(k)).hexdigest()==h for k,h in hashes.items()), "Invalid zip")
-    draft.replace(file)
     (EVIDENCE/"portable-files.json").write_text(json.dumps(hashes,indent=2),encoding="utf-8")
-    print(file.name,file.stat().st_size,digest(file))
+    subprocess.run([sys.executable, "-B", "tools/check_portable.py", "--candidate"],
+                   cwd=ROOT, timeout=180, check=True)
+    PORTABLE.parent.mkdir(exist_ok=True)
+    draft.replace(PORTABLE)
+    print(PORTABLE.name,PORTABLE.stat().st_size,digest(PORTABLE))
 
 
 if __name__=="__main__":
     EVIDENCE.mkdir(exist_ok=True,parents=True)
     stamp=KIT/"native-inputs.json"
-    native_info=native()
+    native_info,headers=native()
     if sys.argv[1:]==["--record-native"]:
         with stamp.open("x",encoding="utf-8") as f:
             json.dump(native_info,f,indent=2)
         print("Native SDK and inputs recorded.")
     else:
         need(json.loads(stamp.read_text())==native_info,"SDK or source lock changed. Rebuild in a fresh directory.")
-        deps,licenses,dirs=graph()
+        deps,notices,dirs=graph()
         (EVIDENCE/"slint-crates.json").write_text(json.dumps(deps,indent=2),encoding="utf-8")
         print(len(deps),"locked archives verified")
         if sys.argv[1:]==["--package"]:
             native_info["binary"]=inspect(TARGET)
+            need("uiautomationcore.dll" in native_info["binary"]["imports"],"Expected the accessible Windows build")
             native_info["bitstream_filters"]=sorted(re.findall(r"^#define CONFIG_(\w+_BSF) 1$",
                 (KIT/"media/ffmpeg-9.0.2/config_components.h").read_text(),re.M))
             (EVIDENCE/"provenance.json").write_text(json.dumps(native_info,indent=2),encoding="utf-8")
-            package(deps,licenses,dirs)
+            package(deps,materials(notices,dirs) | headers)

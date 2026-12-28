@@ -1,5 +1,26 @@
 # Changelog
 
+## [v0.1.3](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.3) · 2026-12-28
+
+### What's changed
+
+- The new title bar brings file actions and window controls together. A live ASCII landscape fills the empty canvas and stops when you open media or minimize the editor.
+- The logo stays sharp at different scales. Updated spacing, keyboard focus and compact controls make the editor easier to use in smaller windows.
+- The portable ZIP contains just **Ashenmere ASCII.exe** and **LICENSES.txt**. Press **F1** and choose **Components** to find licenses and credits offline.
+
+### Known limitations
+
+- Tested on Windows 11 x64. Windows 10 x64 is unverified.
+- Codec patent clearance for distribution remains unresolved.
+
+### Install and update
+
+Requires **Windows x64** and **Consolas Regular**.
+
+- **Install** — Extract both files from the [Windows x64 ZIP](https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.3/ashenmere-ascii_0.1.3_windows-x64.zip) into the same writable folder and run **Ashenmere ASCII.exe**.
+- **Update** — Close the editor and extract the ZIP into a new folder. Keep your JSON projects and media together.
+- **Source code** — Both GitHub archives for this release include the matching sources, dependencies, patches and [build instructions](https://github.com/apextalyn/ashenmere-ascii/blob/v0.1.3/CONTRIBUTING.md#rebuild-from-a-release). Download [zip](https://github.com/apextalyn/ashenmere-ascii/archive/refs/tags/v0.1.3.zip) or [tar.gz](https://github.com/apextalyn/ashenmere-ascii/archive/refs/tags/v0.1.3.tar.gz).
+
 ## [v0.1.2](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2) · 2026-12-27
 
 ### What's changed

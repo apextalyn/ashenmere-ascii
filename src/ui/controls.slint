@@ -7,6 +7,20 @@ export global Draft {
     in-out property <bool> pending;
 }
 
+export global Artwork {
+    out property <image> icon: @image-url("../../assets/ashenmere.png");
+    pure callback scaled-logo(image, int) -> image;
+    pure callback landscape(int, bool, float) -> image;
+}
+
+export component Logo inherits Image {
+    in property <length> size;
+    width: round(self.size / 1phx) * 1phx;
+    height: self.width;
+    source: Artwork.scaled-logo(Artwork.icon, round(self.width / 1phx));
+    accessible-role: none;
+}
+
 export component Label inherits Text {
     color: #e6e1da;
     vertical-alignment: center;
@@ -35,18 +49,22 @@ export component Choice inherits Rectangle {
     in property <bool> checkable;
     in property <bool> quiet;
     in property <bool> primary;
+    in property <bool> tab-stop: true;
+    in property <bool> focus-on-activation: true;
+    out property <bool> hovered: pointer.has-hover;
+    out property <bool> pressed: pointer.pressed;
     callback activated();
 
     preferred-height: 34px;
     min-height: 30px;
     vertical-stretch: 0;
     border-radius: 6px;
-    border-color: selected ? #755132 : #f6cc9a;
-    border-width: keys.has-focus ? 2px : 0px;
-    background: self.enabled && pointer.pressed ? #b4aea5 :
-                self.enabled && primary ? (pointer.has-hover ? #ffdbaf : #f1c697) :
-                self.enabled && selected ? (pointer.has-hover ? white : #e6e1da) :
-                self.enabled && pointer.has-hover ? #353437 : quiet ? transparent : #29282b;
+    border-color: keys.has-focus ? (root.primary ? #805d45 : #f1c697) : #574536;
+    border-width: keys.has-focus ? 2px : self.enabled && self.selected && self.checkable ? 1px : 0px;
+    background: !self.enabled ? (quiet ? transparent : #242427) :
+                primary ? (pressed ? #d6aa7f : hovered ? #ffdbaf : #f1c697) :
+                pressed ? #433b35 : selected ? (hovered ? #463a31 : #352d28) :
+                hovered ? #353437 : quiet ? transparent : #29282b;
     accessible-role: button;
     accessible-label: label;
     accessible-enabled: enabled;
@@ -55,10 +73,11 @@ export component Choice inherits Rectangle {
     accessible-action-default => { if root.enabled { root.activated(); } }
     forward-focus: keys;
 
-    Text {
+    if root.label != "": Text {
         text: root.label;
         vertical-alignment: center;
-        color: !root.enabled ? #928d87 : (root.selected || pointer.pressed) ? #0e0e10 : #e6e1da;
+        color: !root.enabled ? #958f8a : root.primary ? #0e0e10 :
+               root.selected ? #f1c697 : #e6e1da;
         font-weight: root.selected ? 600 : 400;
         horizontal-alignment: center;
         overflow: elide;
@@ -67,7 +86,7 @@ export component Choice inherits Rectangle {
     pointer := TouchArea {
         enabled: root.enabled;
         mouse-cursor: MouseCursor.pointer;
-        clicked => { keys.focus(); root.activated(); }
+        clicked => { if root.focus-on-activation { keys.focus(); } root.activated(); }
     }
     keys := FocusScope {
         width: parent.width;
@@ -75,13 +94,33 @@ export component Choice inherits Rectangle {
         enabled: root.enabled;
         // Let TouchArea handle the first press and move focus on a completed click.
         focus-on-click: false;
+        focus-on-tab-navigation: root.tab-stop;
         key-pressed(event) => {
+            if event.modifiers.alt || event.modifiers.control || event.modifiers.meta { return reject; }
             if event.text == Key.Space || event.text == Key.Return {
                 if !event.repeat { root.activated(); }
                 return accept;
             }
             reject
         }
+    }
+}
+
+export component WindowButton inherits Choice {
+    in property <string> symbol;
+    in property <bool> native-hover;
+    in property <bool> close-button;
+    quiet: true;
+    focus-on-activation: false;
+    border-radius: 0px;
+    background: root.pressed ? (root.close-button ? #a52026 : #434246) :
+                root.hovered || root.native-hover ? (root.close-button ? #c42b32 : #302f32) : transparent;
+    Path {
+        width: 12px; height: 12px;
+        viewbox-width: 12; viewbox-height: 12;
+        stroke: root.close-button && root.hovered ? white : #e6e1da;
+        stroke-width: 1px;
+        commands: root.symbol;
     }
 }
 
@@ -180,7 +219,7 @@ export component Select inherits HorizontalLayout {
     forward-focus: combo;
     out property <bool> focused: combo.has-focus;
     combo := MenuChoice {
-        width: 65%;
+        width: parent.width * 0.65;
         label: root.label;
         model: root.options;
         enabled: root.enabled;
@@ -210,15 +249,36 @@ export component DeviceRow inherits HorizontalLayout {
     callback commit(int);
 
     height: 32px;
-    spacing: 3px;
-    Label { width: 26%; text: root.label; }
+    spacing: 4px;
+    Label { width: root.width * 0.35 - root.spacing; text: root.label; }
     for option[i] in root.options: Choice {
-        width: (root.width * 0.74 - 9px) / 3;
+        width: (root.width * 0.65 - 2 * root.spacing) / 3;
         label: option; accessible-label: root.label + " " + option;
         checkable: true;
         selected: root.selection == i;
         enabled: root.enabled;
         activated => { if !self.selected { root.commit(i); } }
+    }
+}
+
+export component Track inherits Rectangle {
+    in property <string> label;
+    in property <bool> enabled <=> knob.enabled;
+    in property <float> minimum <=> knob.minimum;
+    in property <float> maximum <=> knob.maximum;
+    in property <float> step <=> knob.step;
+    in-out property <float> value <=> knob.value;
+    callback changed <=> knob.changed;
+    forward-focus: knob;
+    horizontal-stretch: 1;
+    height: 30px;
+    border-radius: 5px;
+    border-width: knob.has-focus && root.enabled ? 1px : 0px;
+    border-color: #f1c697;
+    knob := Slider {
+        accessible-label: root.label;
+        width: parent.width - 6px;
+        height: parent.height;
     }
 }
 
@@ -234,15 +294,15 @@ export component Adjustment inherits HorizontalLayout {
     height: 32px;
     spacing: 8px;
     Text {
-        width: 77px;
+        width: max(77px, parent.width * 0.35 - 18px);
         text: root.label;
         color: #e6e1da;
         vertical-alignment: center;
         accessible-role: none;
     }
     changed value => { knob.value = root.value; }
-    knob := Slider {
-        accessible-label: root.label;
+    knob := Track {
+        label: root.label;
         enabled: root.enabled;
         value: root.value;
         minimum: root.low;

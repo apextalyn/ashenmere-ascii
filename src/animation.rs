@@ -59,7 +59,7 @@ pub fn is_animated(path: &Path) -> Result<bool, String> {
         }
         Ok(ImageFormat::Png) => Ok(png::Decoder::new(file)
             .read_info()
-            .map_err(err)?
+            .map_err(|e| format!("Cannot read the PNG header ({e})."))?
             .info()
             .animation_control
             .is_some()),
@@ -613,6 +613,8 @@ mod tests {
         let data = fs::read(&path).unwrap();
         fs::write(&path, &data[..data.len() - 12]).unwrap();
         assert!(Animation::open(&path, Arc::default(), &dir.0).is_err());
+        fs::write(&path, &data[..9]).unwrap();
+        assert!(is_animated(&path).unwrap_err().contains("PNG header"));
     }
 
     #[test]

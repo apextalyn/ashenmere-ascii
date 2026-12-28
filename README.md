@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.2"><img src="assets/release-badge.svg" alt="Release v0.1.2"></a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.3"><img src="assets/release-badge.svg" alt="Release v0.1.3"></a>
   <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#start"><img src="assets/windows-badge.svg" alt="Windows x64"></a>
   <a href="LICENSE"><img src="assets/license-badge.svg" alt="Original code licensed under GPL-3.0-or-later"></a>
 </p>
@@ -20,12 +20,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_windows-x64.zip"><img src="assets/download.svg" width="244" alt="Download for Windows x64"></a><br>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.3/ashenmere-ascii_0.1.3_windows-x64.zip"><img src="assets/download.svg" width="244" alt="Download for Windows x64"></a><br>
   <a href="https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md#start">Quick start</a> ·
-  <a href="https://github.com/apextalyn/ashenmere-ascii/releases/download/v0.1.2/ashenmere-ascii_0.1.2_source.zip">Matching source ZIP</a>
+  <a href="https://github.com/apextalyn/ashenmere-ascii/archive/refs/tags/v0.1.3.zip">Source code (zip)</a> ·
+  <a href="https://github.com/apextalyn/ashenmere-ascii/archive/refs/tags/v0.1.3.tar.gz">Source code (tar.gz)</a>
 </p>
 
-Extract the entire ZIP into a writable folder and run **Ashenmere ASCII.exe**.
+Extract **Ashenmere ASCII.exe** and **LICENSES.txt** into the same writable
+folder and run the executable. Press **F1** to browse licenses offline.
 The editor runs offline and requires **Consolas Regular**. Tested on
 **Windows 11 x64**. Windows 10 x64 is unverified.
 
@@ -54,7 +56,7 @@ The editor runs offline and requires **Consolas Regular**. Tested on
 [Issues](https://github.com/apextalyn/ashenmere-ascii/issues) · [Security](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md)
 
 [GPL-3.0-or-later](LICENSE) covers the original code. The combined Windows executable uses GPLv3.
-See [notices and credits](NOTICE.md) or press **F1** in the editor.
+See [notices and credits](NOTICE.md).
 Codec patent clearance for distribution remains unresolved.
 
 CompuServe Incorporated owns the copyright in the Graphics Interchange

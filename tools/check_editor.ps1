@@ -20,7 +20,7 @@ New-Item -ItemType Directory -Force -Path $proof | Out-Null
 $work = (New-Item -ItemType Directory -Path (Join-Path $runtime ('editor-' + [Guid]::NewGuid().ToString('N')))).FullName
 $env:TEMP = $env:TMP = $work
 New-Item -ItemType Directory -Path "$work\Desktop","$work\Documents" | Out-Null
-Add-Type -AssemblyName System.Drawing,UIAutomationClient,UIAutomationTypes
+Add-Type -AssemblyName System.Drawing,System.Windows.Forms,UIAutomationClient,UIAutomationTypes
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -40,9 +40,10 @@ public static class EditorProbe {
     [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr hwnd,int id);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr hwnd,int message,IntPtr wparam,string text,int flags,int ms,out IntPtr result);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd,out Rectangle rect);
-    [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd,out Rectangle rect);
     [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr hwnd,ref Point point);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr hwnd,int message,IntPtr wparam,IntPtr lparam,int flags,int ms,out IntPtr result);
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr hwnd,IntPtr hdc,int flags);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int width,int height,int flags);
     public static void Resize(int id,IntPtr hwnd,int width,int height) {
@@ -74,6 +75,22 @@ public static class EditorProbe {
             throw new InvalidOperationException("The target is not the test window.");
     }
     public static void Close(int id,IntPtr hwnd) { Post(id,hwnd,0x10,0,0); }
+    public static int Hit(int id,IntPtr hwnd,int x,int y) {
+        int xy=(y<<16)|(x&0xffff);
+        IntPtr hit;
+        if(!Owned(id,hwnd) || SendMessageTimeout(hwnd,0x84,IntPtr.Zero,(IntPtr)xy,2,2000,out hit)==IntPtr.Zero)
+            throw new InvalidOperationException("WM_NCHITTEST failed.");
+        return hit.ToInt32();
+    }
+    public static void DoubleClickTitle(int id,IntPtr hwnd,int x,int y) {
+        Post(id,hwnd,0xa3,2,(y<<16)|(x&0xffff)); // WM_NCLBUTTONDBLCLK on HTCAPTION
+    }
+    public static void ClickMaximize(int id,IntPtr hwnd,int x,int y) {
+        Point p=new Point(x,y);
+        if(!ScreenToClient(hwnd,ref p)) throw new InvalidOperationException("Missing maximize button.");
+        Post(id,hwnd,0xa1,9,(y<<16)|(x&0xffff)); // WM_NCLBUTTONDOWN on HTMAXBUTTON
+        Post(id,hwnd,0x202,0,(p.Y<<16)|(p.X&0xffff)); // Captured WM_LBUTTONUP
+    }
     // UI Automation Invoke skips pointer hit testing. Send one click to our own window.
     public static void Click(int id,IntPtr hwnd,int x,int y) {
         Point p=new Point(x,y);
@@ -165,6 +182,17 @@ function Find-EditorControl([string]$name) {
 function Get-EditorControl([string]$name) {
     Wait-EditorState $name { $node=Find-EditorControl $name; if($node -and $node.Current.IsEnabled){return $node} }
 }
+function Get-FramePoint([string]$name,[int]$hit) {
+    # UIA may publish the new button name before its screen coordinates after a resize.
+    Wait-EditorState "$name at hit target $hit" {
+        $node=Find-EditorControl $name
+        if(!$node -or !$node.Current.IsEnabled){return}
+        $r=$node.Current.BoundingRectangle
+        if($r.IsEmpty){return}
+        $p=New-Object Drawing.Point([int]($r.Left+$r.Width/2),[int]($r.Top+$r.Height/2))
+        if([EditorProbe]::Hit($proc.Id,$handle,$p.X,$p.Y) -eq $hit){return $p}
+    }
+}
 function Send-EditorClick([string]$name) {
     $rect=(Get-EditorControl $name).Current.BoundingRectangle
     [EditorProbe]::Click($proc.Id,$handle,[int]($rect.Left+$rect.Width/2),[int]($rect.Top+$rect.Height/2))
@@ -233,6 +261,25 @@ try {
     $window=[Windows.Automation.AutomationElement]::FromHandle($handle)
     Get-EditorControl 'Play' | Out-Null
     Add-EditorCheck 'Movie opened'
+    $initial=New-Object Drawing.Rectangle
+    if(![EditorProbe]::GetWindowRect($handle,[ref]$initial)){throw 'Missing editor bounds'}
+    $bounds=[Drawing.Rectangle]::FromLTRB($initial.X,$initial.Y,$initial.Width,$initial.Height)
+    $screen=[Windows.Forms.Screen]::FromHandle($handle)
+    $report.initial_outer_px=@($bounds.Width,$bounds.Height)
+    $report.screen_px=@($screen.Bounds.Width,$screen.Bounds.Height)
+    if(!$screen.WorkingArea.Contains($bounds)){throw 'The starting window exceeds the monitor work area'}
+    foreach($button in 'Minimize','Close window','Open media','About / Licenses') {
+        Get-FramePoint $button 1 | Out-Null
+    }
+    foreach($button in 'Maximize','Restore') {
+        Get-EditorControl $button | Out-Null
+        $title=Get-FramePoint 'Ashenmere ASCII' 2
+        [EditorProbe]::DoubleClickTitle($proc.Id,$handle,$title.X,$title.Y)
+        $wantZoom=$button -eq 'Maximize'
+        Wait-EditorState "title double-click to $button" { [EditorProbe]::IsZoomed($handle) -eq $wantZoom } | Out-Null
+    }
+    Get-EditorControl 'Maximize' | Out-Null
+    Add-EditorCheck 'Window placement, controls and title double-click maximize/restore'
     $nodes=$window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
     $snapshot=foreach($node in $nodes){
         [pscustomobject]@{name=$node.Current.Name;role=$node.Current.ControlType.ProgrammaticName;focus=$node.Current.IsKeyboardFocusable;enabled=$node.Current.IsEnabled;patterns=@($node.GetSupportedPatterns() | ForEach-Object {$_.ProgrammaticName})}
@@ -244,6 +291,15 @@ try {
     Start-Sleep -Milliseconds 100
     $draft.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('46')
     Wait-EditorState 'draft blocks outdated export' {!(Find-EditorControl 'Export').Current.IsEnabled} | Out-Null
+    foreach($button in 'Maximize','Restore') {
+        $point=Get-FramePoint $button 9
+        [EditorProbe]::ClickMaximize($proc.Id,$handle,$point.X,$point.Y)
+        $wantZoom=$button -eq 'Maximize'
+        Wait-EditorState "$button click" { [EditorProbe]::IsZoomed($handle) -eq $wantZoom } | Out-Null
+    }
+    Get-EditorControl 'Maximize' | Out-Null
+    if((Read-EditorSlider 'Columns') -eq 46 -or (Find-EditorControl 'Export').Current.IsEnabled){throw 'Caption click committed a draft.'}
+    Add-EditorCheck 'Maximize and Restore keep the pending edit and expose Snap Layouts hit targets'
     [EditorProbe]::ExportKey($proc.Id,$handle)
     Start-Sleep -Milliseconds 250
     if([EditorProbe]::Dialog($proc.Id) -ne [IntPtr]::Zero){throw 'Shortcut opened export with an uncommitted value.'}
@@ -254,9 +310,10 @@ try {
     Add-EditorCheck 'Columns 40, brightness 0.1'
     Get-EditorControl 'Export' | Out-Null
     Send-EditorClick 'About / Licenses'
-    Get-EditorControl 'Licenses folder' | Out-Null
+    Get-EditorControl 'Components' | Out-Null
     Add-EditorCheck 'About / Licenses responds to one click'
     Save-EditorCapture 'about'
+    $book=[IO.File]::ReadAllText((Join-Path $dir 'LICENSES.txt'))
     foreach($page in @(
         @{button='Read GPLv3'; name='GPLv3 text'; file='LICENSE'},
         @{button='Notices'; name='Notice text'; file='NOTICE.md'}
@@ -264,26 +321,54 @@ try {
         Send-EditorClick $page.button
         $reader=Get-EditorControl $page.name
         $value=$reader.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current
-        $expected=[IO.File]::ReadAllText((Join-Path $dir $page.file))
-        if(!$value.IsReadOnly -or $value.Value -cne $expected){throw "Incorrect or editable $($page.file)"}
+        $expected=[IO.File]::ReadAllText((Join-Path $root $page.file))
+        if(!$value.IsReadOnly -or $value.Value -cne $expected -or !$book.Contains($expected)){throw "Incorrect or editable $($page.file)"}
         [EditorProbe]::Key($proc.Id,$handle,27,1,$true)
         [EditorProbe]::Key($proc.Id,$handle,27,1,$false)
+        # Both views have a Close button. Wait for the old UI Automation subtree to disappear.
+        Wait-EditorState "leave $($page.name)" { !(Find-EditorControl $page.name) } | Out-Null
         Get-EditorControl $page.button | Out-Null
     }
+    Send-EditorClick 'Components'
+    $component=Get-EditorControl 'Component notices'
+    $value=$component.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    if(!$value.Current.IsReadOnly){throw 'Editable component notice.'}
+    $sections=$book -csplit "`n`n=== "
+    $filter=(Get-EditorControl 'Filter components').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+    foreach($term in 'FreeType 2.14','resvg-','FFmpeg','NV Codec','Rust standard library','Inter 4.001') {
+        $filter.SetValue($term)
+        $entry=$sections | Where-Object { $_.StartsWith($term) } | Select-Object -First 1
+        if(!$entry){throw "Missing $term in LICENSES.txt"}
+        $first=[regex]::Match($entry,'(?m)^\[(\d+)\] (.+)$')
+        $heading="Text $($first.Groups[1].Value) ===`n"
+        $text=$sections | Where-Object { $_.StartsWith($heading) } | Select-Object -First 1
+        $notice=$text.Substring($heading.Length).TrimEnd()
+        Wait-EditorState "read $term" {
+            $body=$value.Current.Value
+            $body.Contains($first.Groups[2].Value) -and $body.Contains($notice)
+        } | Out-Null
+    }
+    Save-EditorCapture 'licenses'
+    [EditorProbe]::Key($proc.Id,$handle,27,1,$true)
+    [EditorProbe]::Key($proc.Id,$handle,27,1,$false)
+    Wait-EditorState 'return from components' { (Get-EditorControl 'Components').Current.HasKeyboardFocus } | Out-Null
     Send-EditorClick 'Close'
     Wait-EditorState 'return to About / Licenses' { (Get-EditorControl 'About / Licenses').Current.HasKeyboardFocus } | Out-Null
+    [EditorProbe]::Key($proc.Id,$handle,112,59,$true)
+    [EditorProbe]::Key($proc.Id,$handle,112,59,$false)
+    Get-EditorControl 'Components' | Out-Null
+    $r=$window.Current.BoundingRectangle
+    foreach($press in 1,2) {
+        [EditorProbe]::Click($proc.Id,$handle,[int]($r.Left+30),[int]($r.Top+130))
+    }
+    [EditorProbe]::Key($proc.Id,$handle,27,1,$true)
+    [EditorProbe]::Key($proc.Id,$handle,27,1,$false)
+    Wait-EditorState 'Esc after clicks outside About' { (Get-EditorControl 'About / Licenses').Current.HasKeyboardFocus } | Out-Null
     if((Read-EditorSlider 'Columns') -ne 40){throw 'About changed the project.'}
     Add-EditorCheck 'Offline GPL and notices match the portable files, Esc and focus return'
     Save-EditorCapture 'movie'
-    $initial=New-Object Drawing.Rectangle
-    if(![EditorProbe]::GetWindowRect($handle,[ref]$initial)){throw 'Missing editor bounds'}
-    $outerWidth=$initial.Width-$initial.X
-    $outerHeight=$initial.Height-$initial.Y
-    $report.initial_outer_px=@($outerWidth,$outerHeight)
-    $report.screen_px=@([EditorProbe]::GetSystemMetrics(0),[EditorProbe]::GetSystemMetrics(1))
-    if($outerHeight -gt $report.screen_px[1] -or $outerWidth -gt $report.screen_px[0]){throw 'The starting window exceeds the screen'}
     $factor=[double]$Scale
-    [EditorProbe]::Resize($proc.Id,$handle,[int](700*$factor+16),[int](540*$factor+40))
+    [EditorProbe]::Resize($proc.Id,$handle,[int](700*$factor),[int](540*$factor))
     Invoke-EditorButton 'Output'
     Wait-EditorState 'focus on Canvas' {(Get-EditorControl 'Canvas').Current.HasKeyboardFocus} | Out-Null
     $shownFormat=(Get-EditorControl 'Format').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
@@ -293,11 +378,13 @@ try {
     [EditorProbe]::Key($proc.Id,$handle,9,15,$true)
     [EditorProbe]::Key($proc.Id,$handle,9,15,$false)
     Wait-EditorState 'focus on Format' {(Get-EditorControl 'Format').Current.HasKeyboardFocus} | Out-Null
-    [EditorProbe]::Resize($proc.Id,$handle,[int](620*$factor+16),[int](350*$factor+40))
-    Start-Sleep -Milliseconds 220
-    $combo=(Get-EditorControl 'Format').Current
-    $outer=$window.Current.BoundingRectangle
-    if(!$combo.HasKeyboardFocus -or $combo.BoundingRectangle.Top -lt $outer.Top -or $combo.BoundingRectangle.Bottom -gt $outer.Bottom){throw 'Focused setting scrolled out of view'}
+    [EditorProbe]::Resize($proc.Id,$handle,[int](620*$factor),[int](350*$factor))
+    Wait-EditorState 'visible focus on Format after resize' {
+        $combo=(Get-EditorControl 'Format').Current
+        $outer=$window.Current.BoundingRectangle
+        [Math]::Abs($outer.Width-620*$factor) -le 1 -and [Math]::Abs($outer.Height-350*$factor) -le 1 -and
+            $combo.HasKeyboardFocus -and $combo.BoundingRectangle.Top -ge $outer.Top -and $combo.BoundingRectangle.Bottom -le $outer.Bottom
+    } | Out-Null
     Save-EditorCapture 'minimum'
     foreach($next in 'Renderer Auto','Renderer CPU','Renderer GPU','Encoder Auto','Encoder x264','Encoder NVENC','Start (s)','Duration (s)','FPS','Loop','Keep source audio','Use full source') {
         [EditorProbe]::Key($proc.Id,$handle,9,15,$true)
@@ -313,7 +400,7 @@ try {
     Add-EditorCheck 'Twelve output controls stay visible while tabbing at minimum size'
     Invoke-EditorButton 'Appearance'
     Wait-EditorState 'focus on Characters' {(Get-EditorControl 'Characters').Current.HasKeyboardFocus} | Out-Null
-    [EditorProbe]::Resize($proc.Id,$handle,$outerWidth,$outerHeight)
+    [EditorProbe]::Resize($proc.Id,$handle,$bounds.Width,$bounds.Height)
     Start-Sleep -Milliseconds 300
     Add-EditorCheck 'Compact window, section focus, Tab and resize'
     $timeline='Playback position in seconds'
@@ -357,14 +444,10 @@ try {
     $mp4=Join-Path $work 'sample.mp4'
     Get-EditorControl 'Export' | Out-Null
     [EditorProbe]::ExportKey($proc.Id,$handle)
-    Start-Sleep -Milliseconds 650
-    $report.ctrl_e=[EditorProbe]::Dialog($proc.Id) -ne [IntPtr]::Zero
-    if($report.ctrl_e){ Add-EditorCheck 'Ctrl+E opened the native export dialog' }
-    else {
-        Write-Warning 'Ctrl+E unavailable. Testing export through the application button.'
-        Invoke-EditorButton 'Export'
-    }
+    $report.ctrl_e=Wait-EditorState 'Ctrl+E export dialog' { [EditorProbe]::Dialog($proc.Id) -ne [IntPtr]::Zero }
+    Add-EditorCheck 'Ctrl+E opened the native export dialog'
     Complete-EditorDialog $mp4
+    Save-EditorCapture 'export'
     Wait-EditorState 'MP4 export' { Test-Path -LiteralPath $mp4 } 45 | Out-Null
     $bytes=[IO.File]::ReadAllBytes($mp4)
     if ($bytes.Length -lt 200 -or [Text.Encoding]::ASCII.GetString($bytes,4,4) -ne 'ftyp') {throw 'Invalid MP4 output.'}
@@ -406,14 +489,17 @@ try {
         Invoke-EditorButton 'Encoder NVENC'
         Invoke-EditorButton 'Appearance'
     }
+    # Leave enough time for UI Automation to confirm cancellation on fast GPUs.
+    Invoke-EditorButton 'Output'
+    Invoke-EditorButton 'Encoder x264'
+    Set-EditorText 'FPS' '60'
+    Invoke-EditorButton 'Appearance'
     Set-EditorSlider 'Columns' 175
     $cancelled=Join-Path $work 'cancelled.mp4'
     Send-EditorClick 'Export'
     Complete-EditorDialog $cancelled
-    Get-EditorControl 'Cancel' | Out-Null
-    Add-EditorCheck 'Export responds to one click'
-    Save-EditorCapture 'progress'
     Invoke-EditorButton 'Cancel'
+    Add-EditorCheck 'Export responds to one click'
     Get-EditorControl 'Export' | Out-Null
     if(Test-Path -LiteralPath $cancelled){throw 'Cancelled job published output.'}
     Add-EditorCheck 'Cancel preserved an absent target'
@@ -440,7 +526,7 @@ try {
     if(!$proc.HasExited){
         $dialog=[EditorProbe]::Dialog($proc.Id)
         if($dialog -ne [IntPtr]::Zero){[EditorProbe]::Close($proc.Id,$dialog)}
-        if([EditorProbe]::Owned($proc.Id,$handle)){[EditorProbe]::Close($proc.Id,$handle)}
+        if($handle -and [EditorProbe]::Owned($proc.Id,$handle)){[EditorProbe]::Close($proc.Id,$handle)}
         if(!$proc.WaitForExit(2500)){$proc.Kill(); $proc.WaitForExit(3000) | Out-Null}
     }
     $report | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $proof 'editor-check.json') -Encoding utf8
