@@ -1,0 +1,2645 @@
+[
+  {
+    "name": "accesskit",
+    "version": "0.25.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "accesskit-0.25.2.crate",
+    "additional_notices": [
+      "packaging/windows/notices/accesskit-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "accesskit_consumer",
+    "version": "0.39.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "accesskit_consumer-0.39.3.crate",
+    "additional_notices": [
+      "packaging/windows/notices/accesskit-6d0a5fef-LICENSE-APACHE.txt",
+      "packaging/windows/notices/accesskit-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "accesskit_windows",
+    "version": "0.35.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "accesskit_windows-0.35.3.crate",
+    "additional_notices": [
+      "packaging/windows/notices/accesskit-6d0a5fef-LICENSE-APACHE.txt",
+      "packaging/windows/notices/accesskit-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "accesskit_winit",
+    "version": "0.34.3",
+    "license": "Apache-2.0",
+    "scope": "release graph",
+    "archive": "accesskit_winit-0.34.3.crate",
+    "additional_notices": [
+      "packaging/windows/notices/accesskit-6d0a5fef-LICENSE-APACHE.txt",
+      "packaging/windows/notices/accesskit-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "adler2",
+    "version": "2.0.1",
+    "license": "0BSD OR MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "adler2-2.0.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "aho-corasick",
+    "version": "1.1.5",
+    "license": "Unlicense OR MIT",
+    "scope": "resolution only",
+    "archive": "aho-corasick-1.1.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "allocator-api2",
+    "version": "0.2.22",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "allocator-api2-0.2.22.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "annotate-snippets",
+    "version": "0.12.18",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "annotate-snippets-0.12.18.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "anstyle",
+    "version": "1.0.15",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "anstyle-1.0.15.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "arboard",
+    "version": "3.7.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "arboard-3.7.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "arrayref",
+    "version": "0.3.9",
+    "license": "BSD-2-Clause",
+    "scope": "release graph",
+    "archive": "arrayref-0.3.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "arrayvec",
+    "version": "0.7.9",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "arrayvec-0.7.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "ash",
+    "version": "0.38.0+1.3.281",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "ash-0.38.0+1.3.281.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "autocfg",
+    "version": "1.5.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "autocfg-1.5.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "base64",
+    "version": "0.23.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "base64-0.23.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bincode",
+    "version": "2.0.1",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "bincode-2.0.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bindgen",
+    "version": "0.73.2",
+    "license": "BSD-3-Clause",
+    "scope": "resolution only",
+    "archive": "bindgen-0.73.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bit-set",
+    "version": "0.10.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "resolution only",
+    "archive": "bit-set-0.10.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bit-vec",
+    "version": "0.9.1",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "resolution only",
+    "archive": "bit-vec-0.9.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bitflags",
+    "version": "2.13.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "bitflags-2.13.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "block-buffer",
+    "version": "0.12.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "block-buffer-0.12.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "borsh",
+    "version": "1.9.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "borsh-1.9.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "by_address",
+    "version": "1.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "by_address-1.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bytemuck",
+    "version": "1.25.2",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "bytemuck-1.25.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bytemuck_derive",
+    "version": "1.12.1",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "bytemuck_derive-1.12.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "byteorder-lite",
+    "version": "0.1.0",
+    "license": "Unlicense OR MIT",
+    "scope": "release graph",
+    "archive": "byteorder-lite-0.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "bytes",
+    "version": "1.12.2",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "bytes-1.12.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cc",
+    "version": "1.16.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "cc-1.16.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cexpr",
+    "version": "0.6.0",
+    "license": "Apache-2.0/MIT",
+    "scope": "resolution only",
+    "archive": "cexpr-0.6.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cfg-if",
+    "version": "1.0.5",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "cfg-if-1.0.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cfg_aliases",
+    "version": "0.2.2",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "cfg_aliases-0.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "chrono",
+    "version": "0.4.46",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "chrono-0.4.46.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "clang-sys",
+    "version": "1.9.1",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "clang-sys-1.9.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "clipboard-win",
+    "version": "5.5.1",
+    "license": "BSL-1.0",
+    "scope": "release graph",
+    "archive": "clipboard-win-5.5.1.crate",
+    "additional_notices": [
+      "packaging/windows/notices/clipboard-win-f5c82a79-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "clru",
+    "version": "0.6.3",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "clru-0.6.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "codespan-reporting",
+    "version": "0.13.1",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "codespan-reporting-0.13.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "color_quant",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "color_quant-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "const-field-offset",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "const-field-offset-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "const-field-offset-macro",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "const-field-offset-macro-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "const-oid",
+    "version": "0.10.3",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "tests",
+    "archive": "const-oid-0.10.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "convert_case",
+    "version": "0.10.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "convert_case-0.10.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "countme",
+    "version": "3.0.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "countme-3.0.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cpufeatures",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "cpufeatures-0.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "crc32fast",
+    "version": "1.5.6",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "crc32fast-1.5.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "critical-section",
+    "version": "1.2.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "critical-section-1.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "crossbeam-channel",
+    "version": "0.5.17",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "crossbeam-channel-0.5.17.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "crossbeam-utils",
+    "version": "0.8.23",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "crossbeam-utils-0.8.23.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "crypto-common",
+    "version": "0.2.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "crypto-common-0.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "cursor-icon",
+    "version": "1.2.0",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "scope": "release graph",
+    "archive": "cursor-icon-1.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "data-url",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "data-url-0.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "derive_more",
+    "version": "2.1.1",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "derive_more-2.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "derive_more-impl",
+    "version": "2.1.1",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "derive_more-impl-2.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "digest",
+    "version": "0.11.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "digest-0.11.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "displaydoc",
+    "version": "0.2.7",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "displaydoc-0.2.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "document-features",
+    "version": "0.2.12",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "document-features-0.2.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "dpi",
+    "version": "0.1.2",
+    "license": "Apache-2.0 AND MIT",
+    "scope": "release graph",
+    "archive": "dpi-0.1.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "either",
+    "version": "1.19.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "either-1.19.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "equivalent",
+    "version": "1.0.3",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "equivalent-1.0.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "error-code",
+    "version": "3.4.0",
+    "license": "BSL-1.0",
+    "scope": "release graph",
+    "archive": "error-code-3.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "euclid",
+    "version": "0.22.14",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "euclid-0.22.14.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "fdeflate",
+    "version": "0.3.7",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "fdeflate-0.3.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "field-offset",
+    "version": "0.3.8",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "field-offset-0.3.8.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "filetime",
+    "version": "0.2.30",
+    "license": "MIT/Apache-2.0",
+    "scope": "resolution only",
+    "archive": "filetime-0.2.30.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "find-msvc-tools",
+    "version": "0.1.18",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "find-msvc-tools-0.1.18.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "fixed_decimal",
+    "version": "0.7.3",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "fixed_decimal-0.7.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "flate2",
+    "version": "1.1.11",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "flate2-1.1.11.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "float-cmp",
+    "version": "0.9.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "float-cmp-0.9.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "foldhash",
+    "version": "0.2.0",
+    "license": "Zlib",
+    "scope": "release graph",
+    "archive": "foldhash-0.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "font-types",
+    "version": "0.12.7",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "font-types-0.12.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "fontdb",
+    "version": "0.24.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "fontdb-0.24.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "fontique",
+    "version": "0.12.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "fontique-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "form_urlencoded",
+    "version": "1.2.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "form_urlencoded-1.2.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "freetype-rs",
+    "version": "0.39.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "freetype-rs-0.39.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "freetype-sys",
+    "version": "0.24.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "freetype-sys-0.24.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "getrandom",
+    "version": "0.4.4",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "getrandom-0.4.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "gif",
+    "version": "0.14.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "gif-0.14.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "gl_generator",
+    "version": "0.14.0",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "gl_generator-0.14.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/gl_generator-ea503e8d-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "glob",
+    "version": "0.3.4",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "glob-0.3.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "glow",
+    "version": "0.18.0",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "scope": "resolution only",
+    "archive": "glow-0.18.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "glutin",
+    "version": "0.32.3",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "glutin-0.32.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "glutin-winit",
+    "version": "0.5.0",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "glutin-winit-0.5.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "glutin_egl_sys",
+    "version": "0.7.1",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "glutin_egl_sys-0.7.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "glutin_wgl_sys",
+    "version": "0.6.1",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "glutin_wgl_sys-0.6.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "gpu-allocator",
+    "version": "0.28.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "gpu-allocator-0.28.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "half",
+    "version": "2.7.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "half-2.7.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "harfrust",
+    "version": "0.12.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "harfrust-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "hashbrown",
+    "version": "0.14.5",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "hashbrown-0.14.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "hashbrown",
+    "version": "0.16.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "hashbrown-0.16.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "hashbrown",
+    "version": "0.17.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "hashbrown-0.17.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "heck",
+    "version": "0.5.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "heck-0.5.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "htmlparser",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "htmlparser-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "hybrid-array",
+    "version": "0.4.16",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "hybrid-array-0.4.16.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-backend-selector",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-backend-selector-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-backend-testing",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "resolution only",
+    "archive": "i-slint-backend-testing-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-backend-winit",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-backend-winit-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-common",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-common-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-compiler",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-compiler-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-core",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-core-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-core-macros",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-core-macros-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-renderer-skia",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "resolution only",
+    "archive": "i-slint-renderer-skia-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "i-slint-renderer-software",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "i-slint-renderer-software-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_collections",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_collections-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_decimal",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_decimal-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_decimal_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_decimal_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_locale_core",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_locale_core-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_locale_fallback",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_locale_fallback-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_locale_fallback_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_locale_fallback_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_normalizer",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_normalizer-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_normalizer_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_normalizer_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_plurals",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "resolution only",
+    "archive": "icu_plurals-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_plurals_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "resolution only",
+    "archive": "icu_plurals_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_properties",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_properties-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_properties_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_properties_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_provider",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_provider-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_segmenter",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_segmenter-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "icu_segmenter_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "icu_segmenter_data-2.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "idna",
+    "version": "1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "idna-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "idna_adapter",
+    "version": "1.2.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "idna_adapter-1.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "image",
+    "version": "0.25.10",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "image-0.25.10.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "image-webp",
+    "version": "0.2.5",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "image-webp-0.2.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "imagesize",
+    "version": "0.15.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "imagesize-0.15.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "imgref",
+    "version": "1.12.3",
+    "license": "CC0-1.0 OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "imgref-1.12.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "indexmap",
+    "version": "2.15.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "indexmap-2.15.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "itertools",
+    "version": "0.15.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "itertools-0.15.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "itoa",
+    "version": "1.0.19",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "itoa-1.0.19.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "jobserver",
+    "version": "0.1.36",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "jobserver-0.1.36.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "keyboard-types",
+    "version": "0.8.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "keyboard-types-0.8.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "khronos_api",
+    "version": "3.1.0",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "khronos_api-3.1.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/gl_generator-ea503e8d-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "kurbo",
+    "version": "0.13.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "kurbo-0.13.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "libc",
+    "version": "0.2.192",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "libc-0.2.192.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "libloading",
+    "version": "0.8.9",
+    "license": "ISC",
+    "scope": "resolution only",
+    "archive": "libloading-0.8.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "libm",
+    "version": "0.2.16",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "libm-0.2.16.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "libz-sys",
+    "version": "1.1.33",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "libz-sys-1.1.33.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "linebender_resource_handle",
+    "version": "0.1.1",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "linebender_resource_handle-0.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "litemap",
+    "version": "0.8.3",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "litemap-0.8.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "litrs",
+    "version": "1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "litrs-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "lock_api",
+    "version": "0.4.14",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "lock_api-0.4.14.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "log",
+    "version": "0.4.35",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "log-0.4.35.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "lyon_algorithms",
+    "version": "1.0.22",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "lyon_algorithms-1.0.22.crate",
+    "additional_notices": [
+      "packaging/windows/notices/lyon-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "lyon_extra",
+    "version": "1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "lyon_extra-1.1.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/lyon-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "lyon_geom",
+    "version": "1.0.20",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "lyon_geom-1.0.20.crate",
+    "additional_notices": [
+      "packaging/windows/notices/lyon-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "lyon_path",
+    "version": "1.0.19",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "lyon_path-1.0.19.crate",
+    "additional_notices": [
+      "packaging/windows/notices/lyon-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "memchr",
+    "version": "2.8.4",
+    "license": "Unlicense OR MIT",
+    "scope": "release graph",
+    "archive": "memchr-2.8.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "memmap2",
+    "version": "0.9.12",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "memmap2-0.9.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "memoffset",
+    "version": "0.9.1",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "memoffset-0.9.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "minimal-lexical",
+    "version": "0.2.1",
+    "license": "MIT/Apache-2.0",
+    "scope": "resolution only",
+    "archive": "minimal-lexical-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "miniz_oxide",
+    "version": "0.8.9",
+    "license": "MIT OR Zlib OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "miniz_oxide-0.8.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "miniz_oxide",
+    "version": "0.9.1",
+    "license": "MIT OR Zlib OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "miniz_oxide-0.9.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "moxcms",
+    "version": "0.8.2",
+    "license": "BSD-3-Clause OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "moxcms-0.8.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "muda",
+    "version": "0.21.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "muda-0.21.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "naga",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "naga-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "naga-types",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "naga-types-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "nom",
+    "version": "7.1.3",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "nom-7.1.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num-bigint",
+    "version": "0.4.8",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "num-bigint-0.4.8.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num-integer",
+    "version": "0.1.47",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "num-integer-0.1.47.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num-rational",
+    "version": "0.4.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "num-rational-0.4.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num-traits",
+    "version": "0.2.19",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "num-traits-0.2.19.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num_enum",
+    "version": "0.7.6",
+    "license": "BSD-3-Clause OR MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "num_enum-0.7.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "num_enum_derive",
+    "version": "0.7.6",
+    "license": "BSD-3-Clause OR MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "num_enum_derive-0.7.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "once_cell",
+    "version": "1.21.4",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "once_cell-1.21.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "ordered-float",
+    "version": "5.5.1",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "ordered-float-5.5.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parking_lot",
+    "version": "0.12.5",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "parking_lot-0.12.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parking_lot_core",
+    "version": "0.9.12",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "parking_lot_core-0.9.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parlance",
+    "version": "0.1.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "parlance-0.1.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parley",
+    "version": "0.12.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "parley-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parley_data",
+    "version": "0.12.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "parley_data-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parley_emoji",
+    "version": "0.12.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "parley_emoji-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "parley_engine",
+    "version": "0.12.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "parley_engine-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "percent-encoding",
+    "version": "2.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "percent-encoding-2.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pico-args",
+    "version": "0.5.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "pico-args-0.5.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pin-project",
+    "version": "1.2.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "pin-project-1.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pin-project-internal",
+    "version": "1.2.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "pin-project-internal-1.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pin-project-lite",
+    "version": "0.2.19",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "pin-project-lite-0.2.19.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pin-utils",
+    "version": "0.1.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "pin-utils-0.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pin-weak",
+    "version": "1.1.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "pin-weak-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pkg-config",
+    "version": "0.3.34",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "pkg-config-0.3.34.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "png",
+    "version": "0.18.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "png-0.18.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "polycool",
+    "version": "0.4.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "polycool-0.4.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "portable-atomic",
+    "version": "1.15.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "portable-atomic-1.15.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "potential_utf",
+    "version": "0.1.6",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "potential_utf-0.1.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "presser",
+    "version": "0.3.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "presser-0.3.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "prettyplease",
+    "version": "0.3.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "prettyplease-0.3.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "proc-macro-crate",
+    "version": "3.5.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "proc-macro-crate-3.5.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "proc-macro2",
+    "version": "1.0.109",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "proc-macro2-1.0.109.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "profiling",
+    "version": "1.0.18",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "profiling-1.0.18.crate",
+    "additional_notices": [
+      "packaging/windows/notices/profiling-82715511-LICENSE-MIT.txt"
+    ]
+  },
+  {
+    "name": "pulldown-cmark",
+    "version": "0.13.6",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "pulldown-cmark-0.13.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "pxfm",
+    "version": "0.2.4",
+    "license": "BSD-3-Clause OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "pxfm-0.2.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "quick-error",
+    "version": "2.0.1",
+    "license": "MIT/Apache-2.0",
+    "scope": "release graph",
+    "archive": "quick-error-2.0.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "quote",
+    "version": "1.0.47",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "quote-1.0.47.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "range-alloc",
+    "version": "0.1.5",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "range-alloc-0.1.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "raw-window-handle",
+    "version": "0.6.2",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "scope": "release graph",
+    "archive": "raw-window-handle-0.6.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "read-fonts",
+    "version": "0.41.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "read-fonts-0.41.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "read-fonts",
+    "version": "0.47.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "read-fonts-0.47.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "regex",
+    "version": "1.13.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "regex-1.13.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "regex-automata",
+    "version": "0.4.19",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "regex-automata-0.4.19.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "regex-syntax",
+    "version": "0.8.12",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "regex-syntax-0.8.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "renderdoc-sys",
+    "version": "1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "renderdoc-sys-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "resvg",
+    "version": "0.49.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "resvg-0.49.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rgb",
+    "version": "0.8.53",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "rgb-0.8.53.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rowan",
+    "version": "0.17.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "rowan-0.17.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "roxmltree",
+    "version": "0.21.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "roxmltree-0.21.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rustc-hash",
+    "version": "1.1.0",
+    "license": "Apache-2.0/MIT",
+    "scope": "release graph",
+    "archive": "rustc-hash-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rustc-hash",
+    "version": "2.1.5",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "resolution only",
+    "archive": "rustc-hash-2.1.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rustc_version",
+    "version": "0.4.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "rustc_version-0.4.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "rustversion",
+    "version": "1.0.23",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "rustversion-1.0.23.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "same-file",
+    "version": "1.0.6",
+    "license": "Unlicense/MIT",
+    "scope": "release graph",
+    "archive": "same-file-1.0.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "scoped-tls-hkt",
+    "version": "0.1.5",
+    "license": "MIT/Apache-2.0",
+    "scope": "release graph",
+    "archive": "scoped-tls-hkt-0.1.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "scopeguard",
+    "version": "1.2.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "scopeguard-1.2.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "semver",
+    "version": "1.0.28",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "semver-1.0.28.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "serde",
+    "version": "1.0.230",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "serde-1.0.230.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "serde_core",
+    "version": "1.0.230",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "serde_core-1.0.230.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "serde_derive",
+    "version": "1.0.230",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "serde_derive-1.0.230.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "serde_json",
+    "version": "1.0.157",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "serde_json-1.0.157.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "serde_spanned",
+    "version": "1.1.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "serde_spanned-1.1.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "sha2",
+    "version": "0.11.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "sha2-0.11.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "shlex",
+    "version": "2.0.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "shlex-2.0.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "simd-adler32",
+    "version": "0.3.10",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "simd-adler32-0.3.10.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "simplecss",
+    "version": "0.2.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "simplecss-0.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "siphasher",
+    "version": "1.0.6",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "siphasher-1.0.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "skia-bindings",
+    "version": "0.157.0",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "skia-bindings-0.157.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/skia-safe-30669978-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "skia-safe",
+    "version": "0.157.0",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "skia-safe-0.157.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/skia-safe-30669978-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "skrifa",
+    "version": "0.44.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "skrifa-0.44.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "skrifa",
+    "version": "0.50.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "skrifa-0.50.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "slab",
+    "version": "0.4.12",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "slab-0.4.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "slint",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "slint-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "slint-macros",
+    "version": "1.19.1",
+    "license": "GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0",
+    "scope": "release graph",
+    "archive": "slint-macros-1.19.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "slotmap",
+    "version": "1.1.1",
+    "license": "Zlib",
+    "scope": "release graph",
+    "archive": "slotmap-1.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "smallvec",
+    "version": "1.16.7",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "smallvec-1.16.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "smol_str",
+    "version": "0.2.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "smol_str-0.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "smol_str",
+    "version": "0.3.7",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "smol_str-0.3.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "softbuffer",
+    "version": "0.4.8",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "softbuffer-0.4.8.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "spin_on",
+    "version": "0.1.1",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "spin_on-0.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "spirv",
+    "version": "0.4.0+sdk-1.4.341.0",
+    "license": "Apache-2.0",
+    "scope": "resolution only",
+    "archive": "spirv-0.4.0+sdk-1.4.341.0.crate",
+    "additional_notices": [
+      "packaging/windows/notices/gl_generator-ea503e8d-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "stable_deref_trait",
+    "version": "1.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "stable_deref_trait-1.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "static_assertions",
+    "version": "1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "static_assertions-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "strict-num",
+    "version": "0.1.1",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "strict-num-0.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "strum",
+    "version": "0.28.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "strum-0.28.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "strum_macros",
+    "version": "0.28.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "strum_macros-0.28.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "svgtypes",
+    "version": "0.16.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "svgtypes-0.16.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "swash",
+    "version": "0.2.11",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "swash-0.2.11.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "syn",
+    "version": "2.0.119",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "syn-2.0.119.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "syn",
+    "version": "3.0.10",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "syn-3.0.10.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "synstructure",
+    "version": "0.14.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "synstructure-0.14.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "sys-locale",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "sys-locale-0.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "taffy",
+    "version": "0.15.1",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "taffy-0.15.1.crate",
+    "additional_notices": [
+      "packaging/windows/notices/taffy-0064bd54-LICENSE.txt"
+    ]
+  },
+  {
+    "name": "tar",
+    "version": "0.4.47",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "tar-0.4.47.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "text-size",
+    "version": "1.1.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "text-size-1.1.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "thiserror",
+    "version": "2.0.24",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "thiserror-2.0.24.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "thiserror-impl",
+    "version": "2.0.24",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "thiserror-impl-2.0.24.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tiny-skia",
+    "version": "0.12.0",
+    "license": "BSD-3-Clause",
+    "scope": "release graph",
+    "archive": "tiny-skia-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tiny-skia-path",
+    "version": "0.12.0",
+    "license": "BSD-3-Clause",
+    "scope": "release graph",
+    "archive": "tiny-skia-path-0.12.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tinystr",
+    "version": "0.8.5",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "tinystr-0.8.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tinyvec",
+    "version": "1.13.3",
+    "license": "Zlib OR Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "tinyvec-1.13.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "toml",
+    "version": "1.2.3+spec-1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "toml-1.2.3+spec-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "toml_datetime",
+    "version": "1.1.3+spec-1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "toml_datetime-1.1.3+spec-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "toml_edit",
+    "version": "0.25.22+spec-1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "toml_edit-0.25.22+spec-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "toml_parser",
+    "version": "1.1.7+spec-1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "toml_parser-1.1.7+spec-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "toml_writer",
+    "version": "1.2.0+spec-1.1.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "toml_writer-1.2.0+spec-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tracing",
+    "version": "0.1.45",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "tracing-0.1.45.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tracing-attributes",
+    "version": "0.1.32",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "tracing-attributes-0.1.32.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "tracing-core",
+    "version": "0.1.37",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "tracing-core-0.1.37.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "typed-index-collections",
+    "version": "3.5.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "typed-index-collections-3.5.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "typenum",
+    "version": "1.20.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "tests",
+    "archive": "typenum-1.20.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicase",
+    "version": "2.10.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicase-2.10.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-bidi",
+    "version": "0.3.18",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-bidi-0.3.18.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-ident",
+    "version": "1.0.27",
+    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+    "scope": "release graph",
+    "archive": "unicode-ident-1.0.27.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-linebreak",
+    "version": "0.1.5",
+    "license": "Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-linebreak-0.1.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-script",
+    "version": "0.5.9",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-script-0.5.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-segmentation",
+    "version": "1.14.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-segmentation-1.14.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-vo",
+    "version": "0.1.0",
+    "license": "MIT/Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-vo-0.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-width",
+    "version": "0.2.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-width-0.2.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unicode-xid",
+    "version": "0.2.6",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "unicode-xid-0.2.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "unty",
+    "version": "0.0.4",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "unty-0.0.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "url",
+    "version": "2.5.9",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "url-2.5.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "usvg",
+    "version": "0.49.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "usvg-0.49.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "utf8_iter",
+    "version": "1.1.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "utf8_iter-1.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "utf_types",
+    "version": "1.0.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "utf_types-1.0.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "uuid",
+    "version": "1.30.0",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "uuid-1.30.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "vcpkg",
+    "version": "0.2.15",
+    "license": "MIT/Apache-2.0",
+    "scope": "release graph",
+    "archive": "vcpkg-0.2.15.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "version_check",
+    "version": "0.9.5",
+    "license": "MIT/Apache-2.0",
+    "scope": "release graph",
+    "archive": "version_check-0.9.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "vtable",
+    "version": "0.5.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "vtable-0.5.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "vtable-macro",
+    "version": "0.5.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "vtable-macro-0.5.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "webbrowser",
+    "version": "1.2.9",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "webbrowser-1.2.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "weezl",
+    "version": "0.1.12",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "weezl-0.1.12.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu-core",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-core-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu-core-deps-windows-linux-android",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-core-deps-windows-linux-android-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu-hal",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-hal-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu-naga-bridge",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-naga-bridge-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "wgpu-types",
+    "version": "30.0.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "resolution only",
+    "archive": "wgpu-types-30.0.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "winapi-util",
+    "version": "0.1.11",
+    "license": "Unlicense OR MIT",
+    "scope": "release graph",
+    "archive": "winapi-util-0.1.11.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows",
+    "version": "0.62.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-0.62.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-collections",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-collections-0.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-core",
+    "version": "0.62.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-core-0.62.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-future",
+    "version": "0.3.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-future-0.3.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-implement",
+    "version": "0.60.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-implement-0.60.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-interface",
+    "version": "0.59.3",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-interface-0.59.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-link",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-link-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-numerics",
+    "version": "0.3.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-numerics-0.3.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-result",
+    "version": "0.4.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-result-0.4.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-strings",
+    "version": "0.5.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-strings-0.5.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-sys",
+    "version": "0.52.0",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-sys-0.52.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-sys",
+    "version": "0.61.2",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-sys-0.61.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-targets",
+    "version": "0.52.6",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-targets-0.52.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows-threading",
+    "version": "0.2.1",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows-threading-0.2.1.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "windows_x86_64_gnullvm",
+    "version": "0.52.6",
+    "license": "MIT OR Apache-2.0",
+    "scope": "release graph",
+    "archive": "windows_x86_64_gnullvm-0.52.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "winit",
+    "version": "0.30.13",
+    "license": "Apache-2.0",
+    "scope": "release graph",
+    "archive": "winit-0.30.13.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "winnow",
+    "version": "1.0.5",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "winnow-1.0.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "writeable",
+    "version": "0.6.4",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "writeable-0.6.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "xml-rs",
+    "version": "0.8.29",
+    "license": "MIT",
+    "scope": "resolution only",
+    "archive": "xml-rs-0.8.29.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "xmlwriter",
+    "version": "0.1.0",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "xmlwriter-0.1.0.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "yazi",
+    "version": "0.2.2",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "yazi-0.2.2.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "yoke",
+    "version": "0.8.4",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "yoke-0.8.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "yoke-derive",
+    "version": "0.8.4",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "yoke-derive-0.8.4.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zeno",
+    "version": "0.3.3",
+    "license": "Apache-2.0 OR MIT",
+    "scope": "release graph",
+    "archive": "zeno-0.3.3.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerocopy",
+    "version": "0.8.66",
+    "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+    "scope": "resolution only",
+    "archive": "zerocopy-0.8.66.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerocopy-derive",
+    "version": "0.8.66",
+    "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+    "scope": "resolution only",
+    "archive": "zerocopy-derive-0.8.66.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerofrom",
+    "version": "0.1.8",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "zerofrom-0.1.8.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerofrom-derive",
+    "version": "0.1.8",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "zerofrom-derive-0.1.8.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerotrie",
+    "version": "0.2.5",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "zerotrie-0.2.5.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerovec",
+    "version": "0.11.9",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "zerovec-0.11.9.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zerovec-derive",
+    "version": "0.11.7",
+    "license": "Unicode-3.0",
+    "scope": "release graph",
+    "archive": "zerovec-derive-0.11.7.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zlib-rs",
+    "version": "0.6.10",
+    "license": "Zlib",
+    "scope": "resolution only",
+    "archive": "zlib-rs-0.6.10.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zmij",
+    "version": "1.0.23",
+    "license": "MIT",
+    "scope": "release graph",
+    "archive": "zmij-1.0.23.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zune-core",
+    "version": "0.5.6",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "scope": "release graph",
+    "archive": "zune-core-0.5.6.crate",
+    "additional_notices": []
+  },
+  {
+    "name": "zune-jpeg",
+    "version": "0.5.19",
+    "license": "MIT OR Apache-2.0 OR Zlib",
+    "scope": "release graph",
+    "archive": "zune-jpeg-0.5.19.crate",
+    "additional_notices": []
+  }
+]

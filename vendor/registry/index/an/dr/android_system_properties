@@ -1,0 +1,1 @@
+{"name":"android_system_properties","vers":"0.1.7","deps":[{"name":"libc","req":"^0.2.126","features":[],"optional":false,"default_features":true,"target":"cfg(target_os = \"android\")","kind":"normal"}],"cksum":"204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f","features":{},"yanked":false,"pubtime":"2026-12-02T21:52:13Z"}

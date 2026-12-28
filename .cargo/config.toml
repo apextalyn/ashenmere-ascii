@@ -1,0 +1,8 @@
+[source.crates-io]
+replace-with = "local"
+
+[source.local]
+local-registry = "vendor/registry"
+
+[net]
+offline = true

@@ -1,0 +1,1 @@
+{"name":"pxfm","vers":"0.2.4","deps":[],"cksum":"26c301690eb006f320690710c034b16ae9951e083276b5c0adc6dce26be3d1ae","features":{"bessel":[],"default":[],"erf":[],"gamma":[]},"yanked":false,"rust_version":"1.85","pubtime":"2026-12-25T10:31:08Z"}

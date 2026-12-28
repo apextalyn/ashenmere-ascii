@@ -1,0 +1,1 @@
+{"name":"wasm-bindgen-shared","vers":"0.2.131","deps":[{"name":"unicode-ident","req":"^1.0.5","features":[],"optional":false,"default_features":true,"target":null,"kind":"normal"}],"cksum":"dade1fafdb9d96e4fe7a4797eab844745770c213fed7782d44f9315167bc87b4","features":{},"yanked":false,"links":"wasm_bindgen","rust_version":"1.81","pubtime":"2026-12-24T21:22:17Z"}
