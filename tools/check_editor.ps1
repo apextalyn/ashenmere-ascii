@@ -531,4 +531,12 @@ try {
     }
     $report | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $proof 'editor-check.json') -Encoding utf8
     $proc.Dispose()
+    if ($report.passed) {
+        $scratch = Get-Item -LiteralPath $work
+        if ($scratch.Parent.FullName -ne $runtime -or $scratch.Name -notmatch '^editor-[0-9a-f]{32}$' -or
+            ($scratch.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Unexpected editor test folder.'
+        }
+        [IO.Directory]::Delete($scratch.FullName, $true)
+    }
 }

@@ -7,7 +7,7 @@
 ## Report a problem
 
 [Open an issue](https://github.com/apextalyn/ashenmere-ascii/issues) for bugs and feature requests.
-[Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md).
+[Report a security issue privately](SECURITY.md).
 
 For a bug, include the Ashenmere ASCII version from **About / Licenses**
 (**F1**), your Windows version, steps to reproduce it and the result you
@@ -37,7 +37,8 @@ setup, prefill `.runtime/kit/downloads` and the local Cargo registry and omit
 `-Fetch`. The build also needs a local RustSec database for offline checks.
 
 The second command checks dependency origins and licenses, runs rustfmt,
-Clippy and the tests, then builds one Windows ZIP in `dist/`. It verifies
+Clippy and the tests, then builds one Windows ZIP in `dist/`. A successful
+build replaces the ZIP for the same version. The build verifies
 both files, their license index and image, text and video exports before
 and after moving the extracted folder. The standard build needs no pip
 install. It also checks both Git archive formats in a temporary Git index.
@@ -114,11 +115,12 @@ For the following checks, extract the portable ZIP into a fresh
 Invoke-AshenCheck 180 @('powershell.exe','-NoProfile','-File','tools/check_editor.ps1','-Folder','.runtime/editor','-Evidence','.runtime/evidence','-Movie','tests/fixtures/rotated-vfr.mp4')
 ~~~
 
-Pass `-Scale 1.5` to the editor check for a high-DPI run or `-RequireNvenc`
-to require both Direct3D 11 and NVIDIA encoding.
+Pass `-Scale 1.5` for a high-DPI run or `-RequireNvenc` to require both
+Direct3D 11 and NVIDIA encoding. The check keeps screenshots and results in
+the evidence folder. It keeps the temporary profile only on failure.
 
-For a latency measurement with [probe-ui.ps1](tools/probe-ui.ps1), pass
-`-Photo tests/fixtures/pattern.png`. Use `-Smoke` to check startup without media.
+Run [probe-ui.ps1](tools/probe-ui.ps1) the same way with `-Folder .runtime/editor`
+and either `-Photo tests/fixtures/pattern.png` for latency or `-Smoke` for startup.
 
 To check more media formats, prepare an isolated environment with the
 [optional test packages](tools/requirements.txt). They provide independent
@@ -133,6 +135,13 @@ foreach ($name in 'imports','video','animation') {
     Invoke-AshenCheck 240 @($py,'-B',"tools/verify_$name.py",$exe)
 }
 ~~~
+
+For [Ctrl+C cancellation](tools/check_cancel.py), set `$env:ASHEN_TEST_EXE = $exe`
+and run `Invoke-AshenCheck 60 @('python','-B','tools/check_cancel.py')`.
+On a system with Direct3D 11 and NVENC, use the same media environment for
+[acceleration checks](tools/verify_acceleration.py) with `$exe` or
+[pipeline measurements](tools/measure_pipeline.py) with the baseline and
+candidate executables, in that order.
 
 ## Code map
 
@@ -150,7 +159,7 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 - Write in American English. Use one page title, sentence case for headings
   and **bold** for exact control names. Test examples in PowerShell.
 - Keep the [README](README.md) short. Put settings, shortcuts and commands
-  in the [guide](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/guide.md).
+  in the [guide](docs/guide.md).
 - Capture the actual editor. Leave out the desktop and personal paths.
   Keep the [screenshot](assets/screenshots/editor.png) at its original aspect
   ratio as a lossless PNG with 16 px transparent corners. Pair it with an
@@ -158,7 +167,7 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
   alt text and a short caption. Credit source media.
 - Use [the logo source](assets/logo.svg) for the README, the 256 px editor
   icon (`assets/ashenmere.png`) and all sizes in `assets/ashenmere.ico`.
-  Keep the dark background and warm accent. For the [social preview](https://github.com/apextalyn/ashenmere-ascii/blob/main/docs/social-preview.jpg),
+  Keep the dark background and warm accent. For the [social preview](docs/social-preview.jpg),
   pair the name with a real ASCII export in a 1280 × 640 JPEG under 1 MB.
   Upload it in GitHub settings and check the public link preview.
 
@@ -167,10 +176,14 @@ you ran. Distinguish tested Windows versions and hardware from unverified target
 1. Set the version in [Cargo.toml](Cargo.toml) and update Cargo.lock, the
    [badge](assets/release-badge.svg), README, guide, source links and notices.
    Use the version prefixed with `v` for both the tag and the GitHub title.
-2. Write changes once in [CHANGELOG.md](CHANGELOG.md). Use a dated version
-   heading linked to the release. Start with the changes since the previous
-   release. Use `###` headings when grouping helps. Include relevant limitations,
-   migration steps and safety notices. Keep routine setup in the [guide](docs/guide.md#start).
+2. Record changes since the previous release once in [CHANGELOG.md](CHANGELOG.md)
+   under a dated version heading linked to the release. Use the applicable
+   sections in this order — `### Changes`, `### Bugfixes`, `### Compatibility`
+   and `### Known limitations`. Omit empty sections. Put even a single
+   improvement under `### Changes`. Include migration steps, test conditions
+   and warnings. End with one line starting with `> **Source code** —`
+   identifying the archives that include the matching sources and dependencies.
+   Leave downloads in GitHub Assets and routine setup in the [guide](docs/guide.md#start).
 3. Build from the reviewed, clean `main` commit. Review
    `.runtime/evidence/release-notes.md` and check links, badges and screenshots
    in both GitHub themes. Run the [editor checks](#editor-and-media) on the
@@ -220,8 +233,8 @@ python -B -m tools.run_capped --gib 8 --seconds 180 -- python -B packaging/windo
 ~~~
 
 Create a draft for the verified tag. Use the generated `release-notes.md`
-as the body. The build preserves the changelog's topical headings and adds
-links to the tagged guide, build instructions and both source archives.
+as the body. The build puts requirements before the source note and ends
+with links to the tagged guide, build instructions and credits.
 Correct the inputs and rebuild if needed. Attach only the tested portable
 ZIP and verify its SHA-256. Keep both automatic source links available for
 the lifetime of the release. Publish only with maintainer approval.

@@ -78,13 +78,13 @@ def components(records, files):
         raise ValueError(f"Unassigned notices: {list(files)}")
 
 
-def combine(version, source_sha, records, files, evidence):
+def combine(version, release, source_sha, records, files, evidence):
     header = (f"Ashenmere ASCII {version} | Licenses and notices\n"
-              f"Corresponding source: https://github.com/apextalyn/ashenmere-ascii/releases/tag/v{version}\n"
+              f"Corresponding source: {release}\n"
               f"SHA-256 of SOURCE-SHA256SUMS.txt: {source_sha}\n\n"
               "Find a component by name, then search for its numbered heading, e.g. Text 001.\n"
               "Identical documents share one text. Original file names identify their sources.")
-    if f"/releases/tag/v{version})".encode() not in files["NOTICE.md"]:
+    if f"]({release})".encode() not in files["NOTICE.md"]:
         raise ValueError("Update the source link in NOTICE.md")
     texts = {}
     sections = [header.encode()]

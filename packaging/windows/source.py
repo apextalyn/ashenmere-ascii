@@ -14,7 +14,8 @@ import tempfile
 import tomllib
 import zipfile
 
-from verify import EVIDENCE, HOST, KIT, PORTABLE, ROOT, VERSION, WIN, checked_inputs, digest, license_sources, need, packages, run
+from verify import (EVIDENCE, HOST, KIT, MANIFEST, PACKAGE, PORTABLE, ROOT, VERSION,
+                    checked_inputs, digest, license_sources, need, packages, run)
 
 CARGO_CONFIG = b"""[source.crates-io]
 replace-with = "local"
@@ -59,15 +60,12 @@ def project_files():
 
 def sources():
     yield from project_files()
-    inputs = checked_inputs()
-    for folder in ('native', 'sources'):
-        for line in (WIN / f'{folder}.lock').read_text('utf8').splitlines():
-            _, sha, url = line.split()
-            name = url.rsplit('/', 1)[-1]
-            path = KIT / 'downloads' / name
-            need(digest(path) == sha, "Bad source archive: " + name)
-            yield f'vendor/{folder}/{name}', path
-    yield from configuration(inputs)
+    native = checked_inputs('native.lock')
+    for folder, inputs in (('native', native), ('sources', checked_inputs('sources.lock'))):
+        for entry in inputs.values():
+            name = entry['url'].rsplit('/', 1)[-1]
+            yield f'vendor/{folder}/{name}', KIT / 'downloads' / name
+    yield from configuration(native)
     yield from registry()
 
 
@@ -134,9 +132,6 @@ def registry():
     yield '.cargo/config.toml', CARGO_CONFIG
 
 
-MANIFEST = "SOURCE-SHA256SUMS.txt"
-
-
 def inventory(hashes):
     return "".join(f"{h}  {n}\n" for n, h in sorted(hashes.items())).encode()
 
@@ -188,7 +183,7 @@ def check_archives(folder, hashes):
     git("init", "--quiet")
     git("add", "--force", "--all")
     tree = git("write-tree")
-    prefix = f"ashenmere-ascii-{VERSION}/"
+    prefix = f"{PACKAGE['name']}-{VERSION}/"
     for fmt in ("zip", "tar.gz"):
         archive = folder / ("tag." + fmt)
         git("archive", "--format=" + fmt, "--prefix=" + prefix, "-o", archive.name, tree)

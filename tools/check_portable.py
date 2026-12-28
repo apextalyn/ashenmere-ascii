@@ -9,43 +9,54 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 import zipfile
 
 if not __debug__:
     raise SystemExit("Portable checks require Python assertions.")
 
-package=tomllib.loads(Path("Cargo.toml").read_text("utf8"))["package"]
-version=package["version"]
-filename=f"ashenmere-ascii_{version}_windows-x64.zip"
-ev=Path(".runtime/evidence")
-archive=ev/"candidate.tmp" if sys.argv[1:]==["--candidate"] else Path("dist")/filename
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packaging/windows"))
+from verify import (CANDIDATE, EVIDENCE as ev, INVENTORY, KIT, PACKAGE, PORTABLE,
+                    RELEASE, TAG, VERSION, release_notes)
+
+archive = CANDIDATE if sys.argv[1:] == ["--candidate"] else PORTABLE
 inputs=Path("tests/fixtures").resolve()
 expected=json.loads((inputs/"observations.json").read_text())["renders"]["auto"]["sha256"]
 proof=json.loads((ev/"provenance.json").read_text())["binary"]
 
 
 def check_release_notes():
-    sys.path.insert(0, str(Path("packaging/windows").resolve()))
-    from verify import release_notes
-
     notes = (ev / "release-notes.md").read_text("utf8")
-    tag = f"v{version}"
-    heading = f"## [{tag}]({package['repository']}/releases/tag/{tag}) · 2026-01-01"
-    warning = ("- **Update** — Back up your projects before migration.\n\n"
-               "Re-export previously truncated clips.\n\n### Limitations\n\n- Windows x64 only.")
-    legacy = f"{heading}\n\n### What's changed\n\n- Fixed export.\n\n### Install and update\n\n"
-    assert warning in release_notes(legacy + warning), "Lost version-specific update guidance"
-    linked = release_notes(legacy + "- **Source code** — [ZIP](source.zip)\n\n" + warning)
-    assert warning in linked and "source.zip" in linked and "/archive/refs/tags/" not in linked
-    assert not re.search(r"^#{1,2} |^### What's changed$", notes, re.M)
-    assert f">{tag}</text>" in Path("assets/release-badge.svg").read_text("utf8")
+    repo = PACKAGE["repository"]
+    heading = f"## [{TAG}]({RELEASE}) · 2026-01-01"
+    warning = "### Bugfixes\n\n- Fixed export.\n\n### Compatibility\n\n- Back up projects before migration."
+    short = f"{heading}\n\n- Updated the editor.\n\n{warning}"
+    source = "> **Source code** — Use the separate source ZIP."
+    links = (f"[Install and update]({repo}/blob/{TAG}/docs/guide.md#start) · "
+             f"[Build instructions]({repo}/blob/{TAG}/CONTRIBUTING.md#rebuild-from-a-release) · "
+             f"[Credits]({repo}/blob/{TAG}/NOTICE.md)")
+    requirements = "**Requirements** — Windows x64 and Consolas Regular."
+    assert release_notes(f"{heading}\n\n- Short update.") == f"### Changes\n\n- Short update.\n\n{requirements}\n\n{links}\n"
+    example = f"## Unreleased\n\n- Pending.\n\n{short}\n\n{source}\n\n## [v0.0.1]\n\n- Earlier."
+    assert release_notes(example) == (
+        f"### Changes\n\n- Updated the editor.\n\n{warning}\n\n{requirements}\n\n{source}\n\n{links}\n")
+    for invalid in ("### Known limitations", "### Changes\n\n- Out of order.", "### Compatibility\n\n- Repeated.",
+                    "### Features\n\n- Unknown section.", "[ZIP](/releases/download/v1/test.zip)",
+                    "[Source](/archive/refs/tags/v1.zip)", requirements, "> **Source code**",
+                    f"{source}\n\n{source}", f"{source}\n\n### Known limitations\n\n- Too late.", heading):
+        try:
+            release_notes(f"{short}\n\n{invalid}")
+        except SystemExit:
+            continue
+        raise AssertionError(f"Accepted invalid release notes: {invalid}")
+    assert notes == release_notes(Path("CHANGELOG.md").read_text("utf8"))
+    assert f"{requirements}\n\n> **Source code** — " in notes and notes.endswith(f"\n\n{links}\n")
+    assert f">{TAG}</text>" in Path("assets/release-badge.svg").read_text("utf8")
     readme = Path("README.md").read_text("utf8")
     for page in (readme, Path("docs/guide.md").read_text("utf8")):
-        assert f"/releases/tag/{tag}" in page and f"/releases/download/{tag}/{filename}" in page
+        assert RELEASE in page and f"{repo}/releases/download/{TAG}/{PORTABLE.name}" in page
     for suffix in ("zip", "tar.gz"):
-        url = f"{package['repository']}/archive/refs/tags/{tag}.{suffix}"
-        assert url in notes and url in readme, url
+        url = f"{repo}/archive/refs/tags/{TAG}.{suffix}"
+        assert url not in notes and url in readme, url
 
 
 def sha(data):
@@ -55,10 +66,9 @@ def sha(data):
 def check_licenses(book):
     book.decode("utf8")
     end=b"\n\nEnd of licenses and notices.\n"
-    assert book.startswith(f"Ashenmere ASCII {version} |".encode()) and book.endswith(end)
+    assert book.startswith(f"Ashenmere ASCII {VERSION} |".encode()) and book.endswith(end)
     header,*pages=book.removesuffix(end).split(b"\n\n=== ")
-    manifest=Path("SOURCE-SHA256SUMS.txt") if Path("vendor/registry").is_dir() else ev/"SOURCE-SHA256SUMS.txt"
-    assert sha(manifest.read_bytes()).encode() in header and f"/releases/tag/v{version}\n".encode() in header
+    assert sha(INVENTORY.read_bytes()).encode() in header and f"Corresponding source: {RELEASE}\n".encode() in header
     expected_index=json.loads((ev/"license-index.json").read_text("utf8"))
     entries={}
     texts={}
@@ -85,7 +95,7 @@ def check_licenses(book):
         assert originals[name]==Path(path).read_bytes()
     assert {"FreeType-other.txt","ffmpeg/extra.txt","mingw/runtime.txt"}<=originals.keys()
     for name in ("nvEncodeAPI.h","dynlink_cuda.h","dynlink_cuviddec.h","dynlink_nvcuvid.h","dynlink_loader.h"):
-        header=Path(".runtime/kit/media/sdk/include/ffnvcodec",name).read_bytes()
+        header=(KIT/"media/sdk/include/ffnvcodec"/name).read_bytes()
         assert originals["nv-codec-headers/"+name]==header.partition(b"*/")[0]+b"*/"
     assert b"This software is based in part on the work of the Independent JPEG Group." in originals["NOTICE.md"]
     assert b"CompuServe Incorporated" in originals["NOTICE.md"]
@@ -103,12 +113,12 @@ def check_licenses(book):
     return dict(crate_count=len(graph),components=len(entries),texts=len(texts),references=sum(map(len,seen.values())))
 
 
-if sys.argv[1:] == ["--candidate"]:
+if archive == CANDIDATE:
     check_release_notes()
 
 with tempfile.TemporaryDirectory(dir=".runtime/tmp") as td:
     root=Path(td).resolve()
-    result={"archive":filename,"archive_sha256":sha(archive.read_bytes()),"checks":[]}
+    result={"archive":PORTABLE.name,"archive_sha256":sha(archive.read_bytes()),"checks":[]}
     with zipfile.ZipFile(archive) as z:
         names=z.namelist()
         sums=json.loads((ev/"portable-files.json").read_text("utf8"))

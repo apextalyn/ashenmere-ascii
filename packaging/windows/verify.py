@@ -18,12 +18,18 @@ import native_notices
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"]
 VERSION = PACKAGE["version"]
+TAG = f"v{VERSION}"
+RELEASE = f"{PACKAGE['repository']}/releases/tag/{TAG}"
 WIN = ROOT / "packaging/windows"
 KIT = ROOT / ".runtime/kit"
 EVIDENCE = ROOT / ".runtime/evidence"
-HOST = "x86_64-pc-windows-gnullvm"
-TARGET = KIT / "target/release/ashenmere-ascii.exe"
-PORTABLE = ROOT / "dist" / f"ashenmere-ascii_{VERSION}_windows-x64.zip"
+MANIFEST = "SOURCE-SHA256SUMS.txt"
+INVENTORY = (ROOT if (ROOT / "vendor/registry").is_dir() else EVIDENCE) / MANIFEST
+TOOLCHAIN = tomllib.loads((ROOT / "rust-toolchain.toml").read_text("utf8"))["toolchain"]["channel"]
+HOST = TOOLCHAIN.split("-", 1)[1]
+TARGET = KIT / "target/release" / f"{PACKAGE['name']}.exe"
+PORTABLE = ROOT / "dist" / f"{PACKAGE['name']}_{VERSION}_windows-x64.zip"
+CANDIDATE = EVIDENCE / "candidate.tmp"
 
 
 def need(ok, message):
@@ -32,28 +38,39 @@ def need(ok, message):
 
 
 def release_notes(changelog):
-    repo, tag = PACKAGE["repository"], f"v{VERSION}"
     sections = re.split(r"^## ", changelog, flags=re.M)[1:]
     if sections and sections[0].partition("\n")[0] in ("Unreleased", "[Unreleased]"):
         sections = sections[1:]
-    heading = f"[{tag}]({repo}/releases/tag/{tag})"
+    heading = f"[{TAG}]({RELEASE})"
     need(sections and re.fullmatch(re.escape(heading) + r" · \d{4}-\d\d-\d\d", sections[0].partition("\n")[0])
-         and sum(s.startswith(f"[{tag}]") for s in sections) == 1,
-         f"Expected one latest CHANGELOG.md entry for {tag}")
+         and sum(s.startswith(f"[{TAG}]") for s in sections) == 1,
+         f"Expected one latest CHANGELOG.md entry for {TAG}")
     need(len(sections) == 1 or re.match(r"\[v\d", sections[1]),
          "Use ### for topical headings inside a CHANGELOG.md release")
     body = sections[0].partition("\n")[2].strip()
-    changes, _, install = body.partition("\n### Install and update\n")
-    body = body.removeprefix("### What's changed\n").strip()
-    need(any(line.strip() and not line.startswith("#") for line in changes.splitlines()),
-         f"Empty CHANGELOG.md entry for {tag}")
-    # Legacy instructions can include migrations and links to a separate source ZIP.
-    if "- **Source code**" in install:
-        return body + "\n"
-    return (f"{body}\n\n[Install and update]({repo}/blob/{tag}/docs/guide.md#start) · "
-            f"[Build instructions]({repo}/blob/{tag}/CONTRIBUTING.md#rebuild-from-a-release)\n\n"
-            f"Matching sources and dependencies · [ZIP]({repo}/archive/refs/tags/{tag}.zip) · "
-            f"[tar.gz]({repo}/archive/refs/tags/{tag}.tar.gz)\n")
+    need(not re.search(r"^#(?!## )|^\*\*Requirements\*\*|/releases/download/|/archive/refs/tags/", body, re.M),
+         f"Use only ### headings and leave requirements and downloads out of the notes for {TAG}")
+    body, marker, source = body.partition("\n> **Source code**")
+    need(not marker or re.fullmatch(r" — \S.*", source), f"Expected one final source note for {TAG}")
+    body = body.rstrip()
+    if body.startswith("- "):
+        body = "### Changes\n\n" + body
+    order = ("Changes", "Bugfixes", "Compatibility", "Known limitations")
+    topics = re.split(r"^### ", body, flags=re.M)
+    names = [section.partition("\n")[0] for section in topics[1:]]
+    need(not topics[0] and names and names == [name for name in order if name in names],
+         f"Invalid or out-of-order headings in CHANGELOG.md for {TAG}")
+    for section in topics[1:]:
+        title, _, items = section.partition("\n")
+        need(re.match(r"- \S", items.lstrip()), f"Expected a bullet under {title} for {TAG}")
+    tree = f"{PACKAGE['repository']}/blob/{TAG}"
+    links = (f"[Install and update]({tree}/docs/guide.md#start) · "
+             f"[Build instructions]({tree}/CONTRIBUTING.md#rebuild-from-a-release) · "
+             f"[Credits]({tree}/NOTICE.md)")
+    parts = [body, "**Requirements** — Windows x64 and Consolas Regular."]
+    if marker:
+        parts.append(marker.strip() + source)
+    return "\n\n".join([*parts, links]) + "\n"
 
 
 def digest(path):
@@ -65,10 +82,10 @@ def run(*cmd):
     return subprocess.check_output(cmd, cwd=ROOT, encoding="utf-8", timeout=120)
 
 
-def checked_inputs():
+def checked_inputs(*locks):
     result = {}
-    for lock in ["toolchain.lock", "native.lock"]:
-        for line in (WIN / lock).read_text().splitlines():
+    for lock in locks or ("toolchain.lock", "native.lock"):
+        for line in (WIN / lock).read_text("utf8").splitlines():
             name, sha, url = line.split()
             file = KIT / "downloads" / url.rsplit("/", 1)[-1]
             need(name not in result and url.startswith("https://") and digest(file) == sha, f"Bad input: {name}")
@@ -131,7 +148,7 @@ def license_sources():
 
 def packages(edges):
     tree = run("cargo","tree","--frozen","--target",HOST,"-e",edges,"--prefix","none","-f","{p}")
-    return {(n,v) for n,v in re.findall(r"(?m)^([\w+-]+) v(\S+)",tree) if n!="ashenmere-ascii"}
+    return {(n,v) for n,v in re.findall(r"(?m)^([\w+-]+) v(\S+)",tree) if n != PACKAGE["name"]}
 
 
 def terms(expression):
@@ -252,27 +269,18 @@ def materials(notices, dirs, inputs):
 def package(records, documents):
     notes = release_notes((ROOT / "CHANGELOG.md").read_text("utf8"))
     (EVIDENCE / "release-notes.md").write_text(notes, encoding="utf8", newline="\n")
-    inventory = (ROOT if (ROOT/"vendor/registry").is_dir() else EVIDENCE) / "SOURCE-SHA256SUMS.txt"
-    text = licenses.combine(VERSION, digest(inventory), records, documents, EVIDENCE)
+    text = licenses.combine(VERSION, RELEASE, digest(INVENTORY), records, documents, EVIDENCE)
     names = {"Ashenmere ASCII.exe":TARGET.read_bytes(), "LICENSES.txt":text}
-    draft=EVIDENCE/"candidate.tmp"
-    hashes={}
-    with zipfile.ZipFile(draft,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-        def add(name,data):
-            info=zipfile.ZipInfo(name,(2000,1,1,0,0,0))
-            info.compress_type=zipfile.ZIP_DEFLATED
-            z.writestr(info,data,compresslevel=9)
-        for key,data in names.items():
-            add(key,data)
-            hashes[key]=hashlib.sha256(data).hexdigest()
-    with zipfile.ZipFile(draft) as z:
-        need(z.namelist()==sorted(names) and z.testzip() is None and
-             all(hashlib.sha256(z.read(k)).hexdigest()==h for k,h in hashes.items()), "Invalid zip")
+    hashes = {name: hashlib.sha256(data).hexdigest() for name, data in names.items()}
+    with zipfile.ZipFile(CANDIDATE, "w") as z:
+        for name, data in names.items():
+            info = zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0))
+            z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     (EVIDENCE/"portable-files.json").write_text(json.dumps(hashes,indent=2),encoding="utf-8")
     subprocess.run([sys.executable, "-B", "tools/check_portable.py", "--candidate"],
                    cwd=ROOT, timeout=180, check=True)
     PORTABLE.parent.mkdir(exist_ok=True)
-    draft.replace(PORTABLE)
+    CANDIDATE.replace(PORTABLE)
     print(PORTABLE.name,PORTABLE.stat().st_size,digest(PORTABLE))
 
 

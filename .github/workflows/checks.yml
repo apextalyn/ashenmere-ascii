@@ -32,9 +32,9 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           $version = python -B -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['package']['version'])"
-          if ($env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and Cargo.toml differ.' }
+          if ($LASTEXITCODE -or $env:GITHUB_REF_NAME -cne "v$version") { throw 'Tag and Cargo.toml differ.' }
           $changes = git diff --name-status 'HEAD^' HEAD
-          if ($LASTEXITCODE -or !$changes -or ($changes -notmatch '^A\s+(vendor/|\.cargo/config\.toml$|SOURCE-SHA256SUMS\.txt$)')) {
+          if ($LASTEXITCODE -or !$changes -or ($changes -cnotmatch '^A\t(vendor/|\.cargo/config\.toml$|SOURCE-SHA256SUMS\.txt$)')) {
               throw 'The release commit must only add the source inputs.'
           }
           pwsh -NoProfile -File packaging/windows/rebuild.ps1 -FetchTools

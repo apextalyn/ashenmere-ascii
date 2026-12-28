@@ -1,7 +1,7 @@
 # Ashenmere ASCII
 
 Turn images, animations and video into ASCII art on Windows.
-[Project overview](https://github.com/apextalyn/ashenmere-ascii) ·
+[Project overview](../README.md) ·
 [v0.1.3 release notes](https://github.com/apextalyn/ashenmere-ascii/releases/tag/v0.1.3)
 
 [Start](#start) · [Appearance](#appearance) · [Formats and output](#output) ·
@@ -178,4 +178,4 @@ the list. Use the arrow keys to browse and **Esc** to go back. The viewer
 reads **LICENSES.txt** next to the executable and works offline.
 
 [Report a bug](https://github.com/apextalyn/ashenmere-ascii/issues) ·
-[Report a security issue privately](https://github.com/apextalyn/ashenmere-ascii/blob/main/SECURITY.md)
+[Report a security issue privately](../SECURITY.md)
